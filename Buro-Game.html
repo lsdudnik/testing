@@ -845,7 +845,7 @@ nav{flex-wrap:nowrap}
 main>header{
  --wine:#802c28;--rim:#af8059;
  --grain:repeating-linear-gradient(115deg,#aa72250a 0 1px,transparent 1px 4px);
- display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);
+ display:grid;grid-template-columns:minmax(0,1fr) 480px;
  align-items:center;gap:12px;padding:8px 0 0;
 }
 header .who{
@@ -1005,13 +1005,6 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
  #d.cube-help .btns button:nth-child(3){grid-column:1/-1}
 }
 
-header nav:has(#adminPuzzles){grid-template-columns:repeat(2,minmax(0,1fr)) auto repeat(2,minmax(0,1fr)) 46px 46px}
-@media(max-width:1200px){
- header nav:has(#adminPuzzles){grid-template-columns:repeat(7,minmax(0,1fr))}
- header nav #adminPuzzles,header nav:has(#adminPuzzles) button.ui{padding-inline:2px;min-width:0}
- header nav:has(#adminPuzzles) button.ui span:not(.aa){display:none}
-}
-
 .bk-page details.bk-small{max-width:100%;text-align:left}
 .bk-page details.bk-small summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .bk-page details.bk-small p{font:inherit;line-height:1.35;margin:6px 0;color:inherit}
@@ -1114,6 +1107,15 @@ header button.ui,.bag .slot{transition:background .25s ease,color .25s ease,bord
 header button.ui:hover{box-shadow:0 3px 0 #502637,inset 0 2px #fff9dd,0 0 16px #ffd98a55}
 canvas#c{transition:box-shadow .6s ease}
 html.fx-off .scene-wrap::before{display:none}
+header nav{display:flex;justify-content:center;gap:clamp(2px,.5vw,7px)}
+header nav button.ui{flex:0 1 50px;height:46px;min-height:40px;padding:0}
+header nav button.ui svg{width:min(75%,25px);height:25px}
+header nav .aa{font-size:19px}
+header nav :is(#musicBtn,#bigBtn){margin-left:5px}
+header nav :is(#musicBtn,#sfxBtn,#fxBtn)[aria-pressed=false]::after{
+ content:"";position:absolute;width:2px;height:30px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 0 1px #503736}
+#navTip{position:fixed;z-index:9999;pointer-events:none;background:#392121;color:#fff1d6;padding:6px 10px;border:1px solid #efcd94;border-radius:7px;font:600 16px/1.25 var(--body)}
+@media(max-width:420px){header nav :is(#musicBtn,#bigBtn){margin-left:0}header nav .aa{font-size:16px}}
 </style>
 <main>
   <header>
@@ -1123,15 +1125,17 @@ html.fx-off .scene-wrap::before{display:none}
     </div>
     <nav>
       <div class="group">
-        <button type="button" class="ui" data-ico="book" aria-label="Блокнот" onclick="book()"><span>Блокнот</span></button>
-        <button type="button" class="ui" data-ico="map" aria-label="Карта" onclick="mapView()"><span>Карта</span></button>
+        <button type="button" class="ui" data-ico="book" aria-label="Блокнот" onclick="book()"></button>
+        <button type="button" class="ui" data-ico="map" aria-label="Карта" onclick="mapView()"></button>
       </div>
       <div class="group">
-        <button type="button" class="ui quiet" id="lensBtn" data-ico="lens" aria-label="Лупа" aria-pressed="false" onclick="toggleHint()" title="Показать названия точек"><span>Лупа</span></button>
-        <button type="button" class="ui quiet" data-ico="cube" aria-label="Кубик" onclick="help()" title="Подсказка Кубика"><span>Кубик</span></button>
-        <button type="button" class="ui quiet" id="bigBtn" aria-label="Крупный текст" aria-pressed="false" onclick="bigText()" title="Крупный текст для проектора"><span class="aa">Аа</span></button>
-        <button type="button" class="ui quiet icon" id="fxBtn" aria-label="Мягкий свет и анимация" aria-pressed="true" onclick="BuroFX.toggle()" title="Мягкий свет и анимация: вкл/выкл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
-        <button type="button" class="ui quiet icon" data-ico="full" aria-label="Полный экран" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()" title="Полный экран"><span class="vh">Полный экран</span></button>
+        <button type="button" class="ui quiet" id="lensBtn" data-ico="lens" aria-label="Лупа" aria-pressed="false" onclick="toggleHint()"></button>
+        <button type="button" class="ui quiet" data-ico="cube" aria-label="Кубик" onclick="help()"></button>
+        <button type="button" class="ui quiet icon" id="musicBtn" aria-label="Музыка" onclick="musicToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></svg></button>
+        <button type="button" class="ui quiet icon" id="sfxBtn" aria-label="Звуковые эффекты" onclick="sfxToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+        <button type="button" class="ui quiet" id="bigBtn" aria-label="Крупный текст" aria-pressed="false" onclick="bigText()"><span class="aa">Аа</span></button>
+        <button type="button" class="ui quiet icon" id="fxBtn" aria-label="Мягкий свет и анимация" aria-pressed="true" onclick="BuroFX.toggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h7M2 12h5M4 18h6M12 5l10 7-10 7z"/></svg></button>
+        <button type="button" class="ui quiet icon" data-ico="full" aria-label="Полный экран" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"></button>
       </div>
     </nav>
   </header>
@@ -2144,10 +2148,10 @@ const BuroFX = (() => {
   // очаги с живым огнём: центр пламя и масштаб (s) относительно камина в бюро
   const FIRES = {
     0: { x: 148, y: 322, s: 1 },     // бюро
-    3: { x: 316, y: 474, s: 1 },     // резиденция
-    4: { x: 322, y: 462, s: .9 },    // фабрика – печь
-    6: { x: 143, y: 484, s: .7 },    // лавка Лиса – малый камин
-    7: { x: 197, y: 415, s: 1 }      // почта
+    3: { x: 198, y: 480, s: 1 },     // резиденция
+    4: { x: 212, y: 464, s: .9 },    // фабрика – печь
+    6: { x: 110, y: 496, s: .7 },    // лавка Лиса – малый камин
+    7: { x: 164, y: 424, s: 1 }      // почта
   };
   const INDOOR = new Set([0, 3, 4, 5, 6, 7, 8, 9]);
   const MOOD = [             // цвет мягкого ореола вокруг рамки сцены
@@ -2500,27 +2504,61 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ── звук: 37 эффектов + 10 амбиентов (WebAudio, без ассетов) ──
    Имена совпадают со списком ONESHOTS/ROOMS в preview-sfx.html.
-   Кнопка «Звук» в шапке глушит всё, состояние хранится в localStorage.
+   Музыка и эффекты регулируются независимо.
    Первый жест пользователя разблокирует AudioContext. */
 const SFX_NAMES = ['door','doorHeavy','stamp','sealStamp','fastStamp','pageTurn','folder',
   'closeBook','record','clue','right','wrong','unlock','coin','spring','wings','coo',
   'phone','sleigh','warmChime','winSmall','winBig','toll','choir','bell','glock',
-  'accept','failReturn','crush','gost','shopBell','hello','toast','sweep','press',
+  'accept','failReturn','crush','conveyor','gost','shopBell','hello','toast','sweep','press',
   'warnSoft','warnHard'];
 const SFX_AMBIENT = ['bureau','square','snowmen','residence','factory','tower',
   'fox','post','candy','archive'];
 const AMBIENT_BY_ROOM = {0:'bureau',1:'square',2:'snowmen',3:'residence',4:'factory',
   5:'tower',6:'fox',7:'post',8:'candy',9:'archive'};
 // Характерный звук при первом входе в локацию.
-const ROOM_FX = {1:'bell',2:'sleigh',3:'warmChime',4:'crush',5:'toll',6:'phone',7:'wings',8:'shopBell',9:'pageTurn'};
+const ROOM_FX = {1:'bell',2:'sleigh',3:'warmChime',4:'conveyor',5:'toll',6:'phone',7:'wings',8:'shopBell',9:'pageTurn'};
+// Разные мелодии для десяти локаций: 0 — пауза, остальные — MIDI-ноты.
+const MUSIC_BARS = {
+  bureau:   [[50,69,73,76,78],[45,76,73,71,69],[47,66,69,73,74],[43,71,69,66,0]],
+  square:   [[53,72,76,79,81],[48,79,76,74,72],[50,74,77,81,83],[45,72,76,79,0]],
+  snowmen:  [[55,75,79,82,87],[52,84,82,79,75],[57,76,81,84,88],[50,79,76,72,0]],
+  residence:[[48,67,71,74,76],[43,76,74,71,67],[45,69,72,76,79],[41,72,69,65,0]],
+  factory:  [[43,62,65,67,70],[43,65,70,67,62],[41,64,67,71,74],[38,62,65,67,0]],
+  tower:    [[45,64,69,72,76],[41,72,69,64,60],[43,67,71,74,79],[40,64,60,57,0]],
+  fox:      [[46,65,68,72,75],[42,75,72,68,65],[44,66,70,73,77],[39,68,65,61,0]],
+  post:     [[52,71,74,79,83],[47,79,76,74,71],[49,72,76,81,84],[45,74,71,67,0]],
+  candy:    [[57,76,81,84,88],[53,84,81,76,72],[55,79,83,88,91],[50,76,72,69,0]],
+  archive:  [[50,65,68,72,75],[46,75,72,68,63],[48,67,70,75,79],[43,70,67,63,0]]
+};
+// Постоянные атмосферные подложки: [частота, тип, громкость] + шум + медленное дыхание.
+const AMBIENT_BEDS = {
+  bureau:   {drone:[[55,'sine',.014],[110,'sine',.006]], noise:['lowpass',260,.012,.11]},
+  square:   {drone:[[65.4,'sine',.018]], noise:['lowpass',520,.028,.07]},
+  snowmen:  {drone:[[98,'sine',.012]], noise:['highpass',1900,.014,.09]},
+  residence:{drone:[[65.4,'sine',.008],[130.8,'sine',.006]], noise:['lowpass',480,.016,.1]},
+  factory:  {drone:[[48,'sine',.012],[96,'triangle',.007],[144,'sine',.004]], noise:['bandpass',420,.02,.12]},
+  tower:    {drone:[[110,'sine',.014]], noise:['highpass',1200,.022,.06]},
+  fox:      {drone:[[92.5,'sine',.008]], noise:['highpass',2600,.012,.15]},
+  post:     {drone:[[60,'sine',.016],[120,'sine',.005]], noise:['bandpass',900,.01,.21]},
+  candy:    {drone:[[261.6,'sine',.008]], noise:['highpass',3000,.012,.1]},
+  archive:  {drone:[[87.3,'sine',.008]], noise:['highpass',1900,.014,.09]}
+};
 const SFX_KEY = 'buro.sound';
 let SFX = null, sfxOn = true, sfxMoodKind = null, sfxTimer = 0, sfxStats = {};
 try { const v = localStorage.getItem(SFX_KEY); if (v !== null) sfxOn = v !== '0'; } catch {}
+let musicOn = true, musicTimer, effectsBus, musicBus, ambBus = null, MUSIC_FADE = .7;
+let conveyorTimer = 0, conveyorStep = 0, fireTimer = 0, foxTimer = 0;
+try { musicOn = localStorage.getItem('buro.music') !== '0'; } catch {}
 function sfxCtx() {
   if (!SFX) {
     const C = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!C) return null;
-    try { SFX = new C(); } catch { return null; }
+    try {
+      SFX = new C();
+      effectsBus = SFX.createGain();
+      effectsBus.gain.value = Number(sfxOn);
+      effectsBus.connect(SFX.destination);
+    } catch { return null; }
   }
   if (SFX.state === 'suspended') SFX.resume().catch(() => {});
   return SFX;
@@ -2535,7 +2573,7 @@ function sfxTone(freq, dur, opts = {}) {
   gain.gain.setValueAtTime(.0001, t);
   gain.gain.exponentialRampToValueAtTime(Math.max(.0002, opts.gain || .07), t + Math.min(.02, dur / 4));
   gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  osc.connect(gain); gain.connect(a.destination);
+  osc.connect(gain); gain.connect(opts.bus || effectsBus);
   osc.start(t); osc.stop(t + dur + .02);
 }
 function sfxNoise(dur, opts = {}) {
@@ -2549,7 +2587,7 @@ function sfxNoise(dur, opts = {}) {
   filter.frequency.value = opts.freq || 1200;
   gain.gain.setValueAtTime(Math.max(.0002, opts.gain || .05), t);
   gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  src.connect(filter); filter.connect(gain); gain.connect(a.destination);
+  src.connect(filter); filter.connect(gain); gain.connect(opts.bus || effectsBus);
   src.start(t);
 }
 function sfxBell(f, delay, gain) { sfxTone(f, .55, {delay, gain: gain || .07, type: 'sine'}); }
@@ -2595,6 +2633,13 @@ function sfxPlay(name) {
     case 'accept': sfxTone(740,.06,{gain:.035,type:'triangle'}); sfxBell(1046.5,.06,.03); break;
     case 'failReturn': [440,392,330,262].forEach((f,i)=>sfxTone(f,.22,{delay:i*.13,gain:.06,type:'triangle'})); break;
     case 'crush': sfxNoise(.3,{freq:220,gain:.09,filter:'lowpass'}); sfxTone(90,.3,{to:55,gain:.06,type:'sawtooth'}); break;
+    case 'conveyor':
+      sfxTone(70,.5,{to:96,gain:.022,type:'triangle'});
+      sfxNoise(.45,{freq:420,gain:.016,filter:'bandpass'});
+      sfxNoise(.04,{freq:1800,gain:.016,filter:'bandpass',delay:.18});
+      sfxNoise(.04,{freq:1800,gain:.016,filter:'bandpass',delay:.36});
+      sfxTone(150,.07,{gain:.012,type:'triangle',delay:.36});
+      break;
     case 'gost': sfxTone(392,.7,{to:300,gain:.04,type:'sine'}); sfxTone(587.33,.6,{to:440,gain:.03,delay:.12,type:'sine'}); break;
     case 'shopBell': sfxBell(1318.5,0,.05); sfxBell(1760,.09,.035); break;
     case 'hello': sfxTone(587.33,.1,{gain:.045,type:'triangle'}); sfxTone(880,.1,{delay:.09,gain:.04,type:'triangle'}); break;
@@ -2612,46 +2657,159 @@ function sfxMoodTick(kind) {
     case 'bureau': if (Math.random()<.5) sfxNoise(.18,{freq:700,gain:.012,filter:'highpass'}); else sfxTone(196,.5,{gain:.012}); break;
     case 'square': sfxNoise(.6,{freq:450,gain:.016,filter:'lowpass'}); break;
     case 'snowmen': sfxNoise(.6,{freq:3500,gain:.01,filter:'highpass'}); break;
-    case 'residence': sfxTone(261.6,.6,{gain:.012}); break;
-    case 'factory': sfxTone(98,.4,{gain:.018,type:'sawtooth'}); break;
+    case 'residence': fireTick(); break;
+    case 'factory':
+      sfxNoise(.4,{freq:260,gain:.026,filter:'lowpass'});
+      if (Math.random()<.25) sfxTone(180,.18,{gain:.016,type:'triangle'});
+      break;
     case 'tower': sfxBell(523.25,0,.02); break;
-    case 'fox': sfxTone(587.33,.25,{gain:.015,type:'triangle'}); break;
-    case 'post': sfxNoise(.15,{freq:1500,gain:.012,filter:'bandpass'}); break;
+    case 'fox': if (Math.random()<.6) sfxNoise(.14,{freq:1800,gain:.018,filter:'highpass'}); break;
+    case 'post': if (Math.random()<.2) sfxPlay('coo'); break;
     case 'candy': sfxBell(1046.5,0,.015); break;
-    case 'archive': sfxTone(174.6,.5,{gain:.012}); break;
+    case 'archive': sfxNoise(.16,{freq:1700,gain:.022,filter:'highpass'}); break;
   }
+}
+function stopMusic(fade = 0) {
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = 0;
+  if (musicBus) {
+    const bus = musicBus, t = SFX.currentTime;
+    musicBus = null;
+    bus.gain.setTargetAtTime(0, t, fade ? fade / 3 : .015);
+    setTimeout(() => bus.disconnect(), fade ? Math.ceil(fade * 1000) + 120 : 120);
+  }
+}
+// Метроном лисы: ровный тихий щелчок с лёгким акцентом.
+function metronomeTick() {
+  if (!sfxOn || sfxMoodKind !== 'fox') return;
+  sfxNoise(.025,{freq:2600,gain:.012,filter:'bandpass'});
+  sfxTone(880,.03,{gain:.008,type:'sine'});
+}
+// Треск камина: короткие неправильные щелчки на фоне мягкого гула.
+function fireTick() {
+  if (!sfxOn || sfxMoodKind !== 'residence') return;
+  const n = 1 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) sfxNoise(.02 + Math.random() * .035, {
+    freq: 1200 + Math.random() * 2200, gain: .012 + Math.random() * .022,
+    filter: 'bandpass', delay: Math.random() * .45
+  });
+}
+// Ритм конвейера: ровные щелчки катков и редкий тяжёлый лязг.
+function conveyorTick() {
+  if (!sfxOn || sfxMoodKind !== 'factory') return;
+  conveyorStep = (conveyorStep + 1) % 8;
+  sfxNoise(.035,{freq:1800,gain:.014,filter:'bandpass'});
+  if (conveyorStep % 2 === 0) sfxTone(150,.07,{gain:.012,type:'triangle'});
+  if (conveyorStep === 0) {
+    sfxNoise(.09,{freq:850,gain:.026,filter:'bandpass'});
+    sfxTone(220,.12,{gain:.018,type:'triangle'});
+  }
+}
+function stopAmbience(fade = .7) {
+  if (!ambBus) return;
+  const bus = ambBus, nodes = ambBus._nodes || [], t = SFX ? SFX.currentTime : 0;
+  ambBus = null;
+  if (SFX) bus.gain.setTargetAtTime(0, t, fade / 3);
+  setTimeout(() => {
+    for (const n of nodes) { try { n.stop(); } catch {} }
+    try { bus.disconnect(); } catch {}
+  }, Math.ceil(fade * 1000) + 160);
+}
+function startAmbience(kind) {
+  if (!kind || !sfxOn || !SFX_AMBIENT.includes(kind)) return;
+  const spec = AMBIENT_BEDS[kind], ctx = sfxCtx();
+  if (!spec || !ctx || ambBus) return;
+  const bus = ctx.createGain(), nodes = [], t = ctx.currentTime;
+  bus.gain.value = .0001;
+  bus.gain.setTargetAtTime(1, t, .25);
+  bus.connect(effectsBus);
+  for (const [freq, type, gain] of spec.drone || []) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq; g.gain.value = gain;
+    osc.connect(g); g.connect(bus); osc.start(t); nodes.push(osc);
+  }
+  const [filterType, freq, gain, lfoRate] = spec.noise;
+  const len = Math.floor(ctx.sampleRate * 4), buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
+  const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), ng = ctx.createGain();
+  src.buffer = buf; src.loop = true;
+  filter.type = filterType; filter.frequency.value = freq; filter.Q.value = .7;
+  ng.gain.value = gain;
+  const lfo = ctx.createOscillator(), lg = ctx.createGain();
+  lfo.frequency.value = lfoRate; lg.gain.value = gain * .55;
+  lfo.connect(lg); lg.connect(ng.gain); lfo.start(t);
+  src.connect(filter); filter.connect(ng); ng.connect(bus); src.start(t);
+  nodes.push(src, lfo);
+  bus._nodes = nodes;
+  ambBus = bus;
 }
 function setSfxMood(kind) {
   if (kind === sfxMoodKind) return;
   sfxMoodKind = kind;
+  if (musicOn) { stopMusic(MUSIC_FADE); startMusic(MUSIC_FADE); }
   clearInterval(sfxTimer); sfxTimer = 0;
+  clearInterval(conveyorTimer); conveyorTimer = 0;
+  clearInterval(fireTimer); fireTimer = 0;
+  clearInterval(foxTimer); foxTimer = 0;
+  stopAmbience(MUSIC_FADE);
   if (kind && sfxOn && SFX_AMBIENT.includes(kind)) {
     sfxCtx();
+    startAmbience(kind);
     sfxTimer = setInterval(()=>sfxMoodTick(sfxMoodKind), 3200);
+    if (kind === 'factory') conveyorTimer = setInterval(conveyorTick, 360);
+    if (kind === 'residence') fireTimer = setInterval(fireTick, 700);
+    if (kind === 'fox') foxTimer = setInterval(metronomeTick, 1000);
   }
 }
 function sfxToggle() {
   sfxOn = !sfxOn;
   try { localStorage.setItem(SFX_KEY, sfxOn ? '1' : '0'); } catch {}
-  sfxBell(sfxOn?783.99:392,0,.045);
-  const b = document.getElementById('sfxBtn');
-  if (b) { b.textContent = sfxOn ? 'Звук' : 'Тишина'; b.setAttribute('aria-pressed', String(sfxOn)); b.title = sfxOn ? 'Выключить звук' : 'Включить звук'; }
-  if (!sfxOn) { clearInterval(sfxTimer); sfxTimer = 0; }
-  else if (sfxMoodKind) { sfxCtx(); sfxTimer = setInterval(()=>sfxMoodTick(sfxMoodKind), 3200); }
+  if (effectsBus) effectsBus.gain.setTargetAtTime(Number(sfxOn), SFX.currentTime, .01);
+  document.getElementById('sfxBtn').setAttribute('aria-pressed',String(sfxOn));
+  const room = sfxMoodKind;
+  sfxMoodKind = null;
+  setSfxMood(room);
+  if (sfxOn) sfxBell(783.99,0,.045);
   return sfxOn;
 }
-function sfxInit() {
-  const header = document.querySelector('header .group');
-  if (header && !document.getElementById('sfxBtn')) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.id = 'sfxBtn'; b.className = 'ui quiet';
-    b.textContent = sfxOn ? 'Звук' : 'Тишина';
-    b.setAttribute('aria-pressed', String(sfxOn));
-    b.title = sfxOn ? 'Выключить звук' : 'Включить звук';
-    b.onclick = sfxToggle;
-    header.prepend(b);
+function startMusic(fade = 0) {
+  if (!musicOn || musicBus) return;
+  const ctx = sfxCtx();
+  if (!ctx) return;
+  musicBus = ctx.createGain();
+  musicBus.gain.value = fade ? .0001 : 1;
+  if (fade) musicBus.gain.setTargetAtTime(1, ctx.currentTime, fade / 3);
+  musicBus.connect(ctx.destination);
+  const bars = MUSIC_BARS[sfxMoodKind] || MUSIC_BARS.bureau;
+  let bar = 0;
+  function playBar(){
+    bars[bar].forEach((note,i)=>{
+      if (note) sfxTone(440*2**((note-69)/12),i?1.85:3.6,
+        {bus:musicBus,delay:i?(.75*(i-1)):0,gain:i ? .023 : .032});
+    });
+    bar = (bar+1)%bars.length;
   }
-  document.body.addEventListener('pointerdown', () => { if (sfxOn) sfxCtx(); }, { once: true });
+  playBar();
+  musicTimer = setInterval(playBar,3000);
+}
+function musicToggle(){
+  musicOn = !musicOn;
+  try { localStorage.setItem('buro.music',musicOn?'1':'0'); } catch {}
+  document.getElementById('musicBtn').setAttribute('aria-pressed',String(musicOn));
+  if (musicOn) startMusic(MUSIC_FADE);
+  else stopMusic(MUSIC_FADE);
+}
+function sfxInit() {
+  document.getElementById('musicBtn').setAttribute('aria-pressed',String(musicOn));
+  document.getElementById('sfxBtn').setAttribute('aria-pressed',String(sfxOn));
+  function unlock(){
+    if (sfxOn || musicOn) sfxCtx();
+    startMusic();
+    for (const event of ['pointerdown','keydown']) document.removeEventListener(event,unlock,true);
+  }
+  for (const event of ['pointerdown','keydown']) document.addEventListener(event,unlock,true);
   window.__sfx = {
     ensure: () => sfxCtx(),
     sfx: (n) => sfxPlay(n),
@@ -3687,7 +3845,7 @@ function boxed() { return s.box && !s.out && s.end !== 9; }
 
 // Центры фасадов на площади в координатах холста 1600 × 900.
 const facadeX = {0:239, 2:290, 3:800, 4:1333, 5:800, 6:609, 7:993, 8:1365};
-const doors = [[18, 30, 18, 36, 2], [50, 22, 43, 36, 3], [83, 29, 83, 36, 4], [50, 42, 44, 46, 5], [15, 86, 15, 96, 0], [42, 86, 42, 96, 6], [62, 86, 62, 96, 7], [85, 86, 85, 96, 8]];
+const doors = [[18, 30, 18, 36, 2], [50, 22, 50, 36, 3], [83, 29, 83, 36, 4], [50, 42, 44, 46, 5], [15, 86, 15, 96, 0], [42, 86, 42, 96, 6], [62, 86, 62, 96, 7], [85, 86, 85, 96, 8]];
 const info = ['Собрание', 'Мастерская', 'Конвейер', 'Хронометр', 'Лис', 'Почта', 'Витрина', 'Книга'];
 // НПС показаны в тех локациях, где они участвуют в истории.
 const NPC_PLACEMENT = {
@@ -3698,7 +3856,7 @@ const NPC_PLACEMENT = {
   3: [['p05_frost', 60, 68, 1], ['p06_snegurochka', 100, 57, 1]],
   4: [['p09_felix', 101, 58, 1]],
   5: [['p12_newyear', 101, 71, 1]],
-  6: [['p07_fox', 105, 59, 1]],
+  6: [['p07_fox', 115, 68, 1]],
   7: [['p13_pigeon', 28, 57, 1], ['p15_courier', 104, 57, 1]],
   8: [['p14_confectioner', 112, 61, 1], ['square_traveller', 41, 63, 1]],
   9: [['p04_archivist', 114, 69, 1]],
@@ -3746,7 +3904,7 @@ function enter(i, from, keepPosition = false) {
     for (const [a, b, u, v, j] of doors) {
       if (j === from) { x = Math.round(u * 1.6); y = Math.round(v * .9); }
       spot(a, b, j === 5 ? 4 : 10, j === 5 ? 8 : 13, u, v, names[j], () => enter(j));
-      spots.at(-1).labelX = facadeX[j];
+      Object.assign(spots.at(-1), {labelX:facadeX[j], door:j});
       if (j === 7) spots.at(-1).npcLabelY = 618;
     }
     spot(31/1.6, 45/.9, 4, 7, 31/1.6, 50/.9, 'Старый год', inspectSpot);
@@ -3758,6 +3916,7 @@ function enter(i, from, keepPosition = false) {
       spot(83, 34, 10, 14, 65, 64, 'Начальник', inspectSpot);
       Object.assign(spots.at(-1), {labelX:1340, npcLabelY:451});
       spot(22, 19, 6, 15, 26, 55, 'Архив', () => enter(9));
+      spots.at(-1).door = 9;
       for (const [a, b, u, v, t, m] of [[8, 32, 7, 59, 'Камин', 'Среди углей целая записка. «Не сжигать».'], [32, 34, 32, 51, 'Ёлочка', 'Гирлянда распутана наполовину. Вторая половина ведёт в архив.'], [81, 17, 79, 63, 'Доска', 'Красная нить ведёт от корзины мандаринов к портрету Кубика.']])
       {
         spot(a, b, 6, 8, u, v, t, () => note(t, m));
@@ -3847,10 +4006,13 @@ function talkCube() {
 }
 
 function free(a, b) {
-  if (a < 5 || a > 155 || b > 87) return false;
-  if (room === 1) return b >= 32 && !(a > 70 && a < 90 && b < 61) && !(b < 55 && (a < 14 || a > 146)) && (b <= 61 || b >= 84 || [43, 80, 117].some(z => Math.abs(z - a) <= 2));
-  if (room) return b >= 60;
-  return b > 41 && b < 82 && !(a < 39 && b < 51) && !(a > 108 && b < 54) && !(b > 64 && (a < 49 || a > 111)) && !(b > 72 && (a < 68 || a > 92));
+  if (a < 4 || a > 156 || b < 12 || b > 88) return false;
+  // Площадь: почти весь проходимый двор, без двух узких зон у краёв фасадов.
+  if (room === 1) return b >= 26 && !(a > 71 && a < 89 && b > 32 && b < 57) && !(b < 50 && (a < 9 || a > 151));
+  // Остальные локации: широкая нижняя и средняя зона вместо узкой полосы.
+  if (room) return b >= 46;
+  // Бюро: просторнее вокруг столов и у краёв.
+  return b > 33 && b < 87 && !(a < 28 && b < 43) && !(a > 132 && b < 45);
 }
 let queuedWalk;
 function go(u, v, f) {
@@ -3909,6 +4071,20 @@ c.onclick = e => {
   else if (o) go(o.u, o.v, o.f);
   else go(a, b);
 };
+function nearbyDoor() {
+  return spots.find(o => {
+    if (o.button.hidden) return false;
+    if (o.exit) {
+      if (room === 7) return Math.abs(x-o.u) <= 5 && y >= o.v-4;
+      return Math.abs(x-o.u) <= 14 && y >= o.v-3;
+    }
+    if (o.door === 3) return y < 36 && Math.abs(x-o.u) <= 15;
+    if (o.door === 5) return y >= 36 && y <= 49 && Math.abs(x-80) <= 14;
+    if (o.door === 9) return Math.hypot(x-o.u,y-o.v) <= 8;
+    if (o.door == null) return false;
+    return Math.abs(x-o.u) <= 14 && (o.v > 60 ? y >= 81 : y <= 41);
+  });
+}
 onkeydown = e => {
   if (d.open) return;
   const bkBox = document.getElementById('bk');
@@ -3934,11 +4110,18 @@ onkeydown = e => {
   held[e.code] = 1;
   if (e.code === 'KeyB') book();
   if (e.code === 'KeyM') mapView();
-  if (e.code === 'KeyE' && !e.repeat) {
+  if (/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)) {
+    e.preventDefault();
+    if (document.activeElement?.matches('#scene-actions button, header nav button')) document.activeElement.blur();
+  }
+  if ((e.code === 'KeyE' || (e.key === 'Enter' && !e.target.closest?.('button,a,input,summary'))) && !e.repeat) {
+    e.preventDefault();
     if (document.activeElement?.parentElement?.id === 'scene-actions') return document.activeElement.click();
+    const door = nearbyDoor();
+    if (door) return door.f();
     if (cubeReady() && Math.hypot(x-k, y-l) < 12) return talkCube();
     const distance = o => Math.hypot(x-o.u, y-o.v);
-    const near = spots.filter(o => !o.button.hidden && distance(o) < (o.exit && room === 7 ? 5 : 12));
+    const near = spots.filter(o => !o.button.hidden && !o.exit && o.door == null && distance(o) < 12);
     near.sort((a,b) => distance(a)-distance(b))[0]?.f();
   }
 };
@@ -4587,6 +4770,7 @@ const bells=[['Снежинка','#509dd3',523.25],['Звезда','#edb531',659
 const symbols=['..x.. /x.x.x/ .xxx./xxxxx/.xxx./x.x.x/..x..','..x../.xxx./xxxxx/.xxx./.x.x.','.xx../.xxx./.xxxx/.xxxx/.xxx./.xxx.','..x../.xxx./..x../.xxx./xxxxx/..x..','..xxx/.xx../xx.../xx.../.xx../..xxx'];
 let audio;
 function tone(i){
+  if (!sfxOn) return;
   try{
     audio??=new (globalThis.AudioContext||globalThis.webkitAudioContext)();
     if(audio.state==='suspended')audio.resume().catch(()=>{});
@@ -5071,6 +5255,37 @@ if (adminPreview) {
 }
 fitCanvas();
 decorateIcons();
+function setupNavTips(){
+  const tip = document.createElement('div');
+  tip.id = 'navTip';
+  tip.hidden = true;
+  document.body.append(tip);
+  for (const btn of document.querySelectorAll('header nav button')){
+    btn.removeAttribute('title');
+    function show(){
+      const on = btn.getAttribute('aria-pressed') === 'true';
+      const names = {lensBtn:on?'Скрыть названия объектов':'Показать названия объектов',
+        bigBtn:on?'Обычный текст':'Крупный текст',fxBtn:'анимацию и свет',
+        musicBtn:'музыку',sfxBtn:'звуковые эффекты'};
+      const action = ['fxBtn','musicBtn','sfxBtn'].includes(btn.id) ? (on?'Выключить ':'Включить ') : '';
+      tip.textContent = btn.dataset.ico==='full' ? (document.fullscreenElement?'Выйти из полноэкранного режима':'Полный экран') :
+        btn.dataset.ico==='cube'?'Подсказка Кубика':action+(names[btn.id]||btn.getAttribute('aria-label'));
+      tip.hidden = false;
+      const r = btn.getBoundingClientRect();
+      tip.style.top = (r.bottom+7)+'px';
+      tip.style.left = Math.max(5,Math.min(innerWidth-tip.offsetWidth-5,r.left+(r.width-tip.offsetWidth)/2))+'px';
+    }
+    btn.onpointerenter = e=>{if(e.pointerType==='mouse') show()};
+    btn.onfocus = ()=>{if(btn.matches(':focus-visible')) show()};
+    btn.onblur = btn.onpointerleave = hideTip;
+    btn.addEventListener('click',hideTip);
+  }
+  function hideTip(){tip.hidden=true}
+  window.addEventListener('scroll',hideTip,true);
+  window.addEventListener('resize',hideTip);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') hideTip()});
+}
+setupNavTips();
 renderBag();
 if (!adminPreview) bookCover();
 Promise.all([...art.map(a => a.decode()), ...Object.values(npcImages).map(a => Promise.resolve().then(() => a.decode()).catch(() => {}))]).then(() => { if (adminPreview) { previewRoom(0); mapView(); } else enter(s.at || 0); requestAnimationFrame(draw); });
