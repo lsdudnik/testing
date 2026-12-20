@@ -2141,6 +2141,168 @@ const npcImages = Object.fromEntries(Object.entries(DATA.npcSprites || {}).map((
 }));
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ── звук: 37 эффектов + 10 амбиентов (WebAudio, без ассетов) ──
+   Имена совпадают со списком ONESHOTS/ROOMS в preview-sfx.html.
+   Кнопка «Звук» в шапке глушит всё, состояние хранится в localStorage.
+   Первый жест пользователя разблокирует AudioContext. */
+const SFX_NAMES = ['door','doorHeavy','stamp','sealStamp','fastStamp','pageTurn','folder',
+  'closeBook','record','clue','right','wrong','unlock','coin','spring','wings','coo',
+  'phone','sleigh','warmChime','winSmall','winBig','toll','choir','bell','glock',
+  'accept','failReturn','crush','gost','shopBell','hello','toast','sweep','press',
+  'warnSoft','warnHard'];
+const SFX_AMBIENT = ['bureau','square','snowmen','residence','factory','tower',
+  'fox','post','candy','archive'];
+const AMBIENT_BY_ROOM = {0:'bureau',1:'square',2:'snowmen',3:'residence',4:'factory',
+  5:'tower',6:'fox',7:'post',8:'candy',9:'archive'};
+// Характерный звук при первом входе в локацию.
+const ROOM_FX = {1:'bell',2:'sleigh',3:'warmChime',4:'crush',5:'toll',6:'phone',7:'wings',8:'shopBell',9:'pageTurn'};
+const SFX_KEY = 'buro.sound';
+let SFX = null, sfxOn = true, sfxMoodKind = null, sfxTimer = 0, sfxStats = {};
+try { const v = localStorage.getItem(SFX_KEY); if (v !== null) sfxOn = v !== '0'; } catch {}
+function sfxCtx() {
+  if (!SFX) {
+    const C = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!C) return null;
+    try { SFX = new C(); } catch { return null; }
+  }
+  if (SFX.state === 'suspended') SFX.resume().catch(() => {});
+  return SFX;
+}
+function sfxTone(freq, dur, opts = {}) {
+  const a = sfxCtx(); if (!a) return;
+  const t = a.currentTime + (opts.delay || 0);
+  const osc = a.createOscillator(), gain = a.createGain();
+  osc.type = opts.type || 'sine';
+  osc.frequency.setValueAtTime(freq, t);
+  if (opts.to) osc.frequency.exponentialRampToValueAtTime(opts.to, t + dur);
+  gain.gain.setValueAtTime(.0001, t);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0002, opts.gain || .07), t + Math.min(.02, dur / 4));
+  gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  osc.connect(gain); gain.connect(a.destination);
+  osc.start(t); osc.stop(t + dur + .02);
+}
+function sfxNoise(dur, opts = {}) {
+  const a = sfxCtx(); if (!a) return;
+  const t = a.currentTime + (opts.delay || 0), n = Math.max(1, Math.floor(a.sampleRate * dur));
+  const buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = a.createBufferSource(), filter = a.createBiquadFilter(), gain = a.createGain();
+  src.buffer = buf;
+  filter.type = opts.filter || 'bandpass';
+  filter.frequency.value = opts.freq || 1200;
+  gain.gain.setValueAtTime(Math.max(.0002, opts.gain || .05), t);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(filter); filter.connect(gain); gain.connect(a.destination);
+  src.start(t);
+}
+function sfxBell(f, delay, gain) { sfxTone(f, .55, {delay, gain: gain || .07, type: 'sine'}); }
+function sfxFirst(room, name) {
+  if (!name) return;
+  try {
+    s.sfxSeen ??= {};
+    if (s.sfxSeen[room]) return;
+    s.sfxSeen[room] = 1;
+  } catch {}
+  sfxPlay(name);
+}
+function sfxPlay(name) {
+  sfxStats[name] = (sfxStats[name] || 0) + 1;
+  if (!sfxOn) return;
+  switch (name) {
+    case 'door': sfxNoise(.18,{freq:260,gain:.06,filter:'lowpass'}); sfxTone(96,.16,{to:70,gain:.05,type:'triangle'}); break;
+    case 'doorHeavy': sfxNoise(.3,{freq:180,gain:.09,filter:'lowpass'}); sfxTone(70,.28,{to:48,gain:.08,type:'triangle'}); break;
+    case 'stamp': sfxNoise(.05,{freq:1800,gain:.09}); sfxTone(190,.06,{to:95,gain:.06,type:'square'}); break;
+    case 'sealStamp': sfxNoise(.06,{freq:1400,gain:.09}); sfxTone(160,.12,{to:80,gain:.08,type:'triangle'}); sfxBell(659.25,.08,.05); break;
+    case 'fastStamp': sfxNoise(.04,{freq:2000,gain:.08}); sfxNoise(.04,{freq:2200,gain:.07,delay:.09}); break;
+    case 'pageTurn': sfxNoise(.16,{freq:1700,gain:.035,filter:'highpass'}); break;
+    case 'folder': sfxNoise(.12,{freq:900,gain:.045,filter:'bandpass'}); sfxNoise(.1,{freq:1300,gain:.03,delay:.1}); break;
+    case 'closeBook': sfxTone(120,.12,{to:75,gain:.06,type:'triangle'}); sfxNoise(.1,{freq:700,gain:.04,filter:'lowpass'}); break;
+    case 'record': sfxTone(1174.7,.1,{gain:.04,type:'triangle'}); sfxNoise(.08,{freq:2400,gain:.025,filter:'highpass',delay:.04}); break;
+    case 'clue': sfxBell(783.99,0,.06); sfxBell(1046.5,.07,.045); break;
+    case 'right': [523.25,659.25,783.99].forEach((f,i)=>sfxBell(f,i*.08,.065)); break;
+    case 'wrong': sfxTone(220,.18,{to:110,gain:.075,type:'triangle'}); sfxTone(233,.18,{to:116,gain:.05,type:'sawtooth',delay:.04}); break;
+    case 'unlock': sfxBell(659.25,0,.055); sfxBell(987.77,.1,.055); break;
+    case 'coin': sfxTone(1568,.09,{gain:.045,type:'sine'}); sfxTone(2093,.09,{delay:.07,gain:.04,type:'sine'}); break;
+    case 'spring': sfxTone(240,.28,{to:720,gain:.055,type:'triangle'}); break;
+    case 'wings': [0,.07,.14].forEach(d=>sfxNoise(.06,{delay:d,freq:1100,gain:.035})); break;
+    case 'coo': sfxTone(330,.18,{to:290,gain:.05,type:'sine'}); sfxTone(300,.16,{to:270,gain:.04,delay:.24,type:'sine'}); break;
+    case 'phone': sfxTone(440,.2,{to:480,gain:.045}); sfxTone(480,.2,{delay:.22,gain:.045}); break;
+    case 'sleigh': [0,.09,.18,.27].forEach(d=>sfxBell(1568,d,.035)); break;
+    case 'warmChime': [659.25,880].forEach((f,i)=>sfxBell(f,i*.1,.04)); break;
+    case 'winSmall': [523.25,659.25,783.99].forEach((f,i)=>sfxBell(f,i*.1,.06)); break;
+    case 'winBig': [523.25,587.33,659.25,783.99,1046.5].forEach((f,i)=>sfxBell(f,i*.18,.07)); break;
+    case 'toll': sfxTone(110,.9,{gain:.09,type:'sine'}); sfxTone(220,.7,{gain:.04,delay:.02,type:'sine'}); sfxTone(330,.5,{gain:.025,delay:.04,type:'sine'}); break;
+    case 'choir': [261.6,329.6,392,523.25].forEach((f,i)=>sfxTone(f,1.1,{delay:i*.08,gain:.035,type:'sine'})); break;
+    case 'bell': [523.25,659.25,783.99,880,987.77].forEach((f,i)=>sfxBell(f,i*.13,.06)); break;
+    case 'glock': [1046.5,1174.7,1318.5,1568].forEach((f,i)=>sfxBell(f,i*.08,.045)); break;
+    case 'accept': sfxTone(740,.06,{gain:.035,type:'triangle'}); sfxBell(1046.5,.06,.03); break;
+    case 'failReturn': [440,392,330,262].forEach((f,i)=>sfxTone(f,.22,{delay:i*.13,gain:.06,type:'triangle'})); break;
+    case 'crush': sfxNoise(.3,{freq:220,gain:.09,filter:'lowpass'}); sfxTone(90,.3,{to:55,gain:.06,type:'sawtooth'}); break;
+    case 'gost': sfxTone(392,.7,{to:300,gain:.04,type:'sine'}); sfxTone(587.33,.6,{to:440,gain:.03,delay:.12,type:'sine'}); break;
+    case 'shopBell': sfxBell(1318.5,0,.05); sfxBell(1760,.09,.035); break;
+    case 'hello': sfxTone(587.33,.1,{gain:.045,type:'triangle'}); sfxTone(880,.1,{delay:.09,gain:.04,type:'triangle'}); break;
+    case 'toast': sfxBell(1568,0,.04); sfxBell(2093,.05,.03); break;
+    case 'sweep': sfxNoise(.4,{freq:800,gain:.035,filter:'bandpass'}); break;
+    case 'press': sfxTone(1760,.025,{gain:.015,type:'square'}); break;
+    case 'warnSoft': sfxTone(392,.14,{gain:.045,type:'triangle'}); sfxTone(392,.14,{delay:.19,gain:.04,type:'triangle'}); break;
+    case 'warnHard': sfxTone(247,.22,{gain:.075,type:'sawtooth'}); sfxTone(233,.22,{delay:.1,gain:.06,type:'sawtooth'}); break;
+    case 'ambient': sfxMoodTick(arguments[1]); break;
+  }
+}
+function sfxMoodTick(kind) {
+  if (!sfxOn) return;
+  switch (kind) {
+    case 'bureau': if (Math.random()<.5) sfxNoise(.18,{freq:700,gain:.012,filter:'highpass'}); else sfxTone(196,.5,{gain:.012}); break;
+    case 'square': sfxNoise(.6,{freq:450,gain:.016,filter:'lowpass'}); break;
+    case 'snowmen': sfxNoise(.6,{freq:3500,gain:.01,filter:'highpass'}); break;
+    case 'residence': sfxTone(261.6,.6,{gain:.012}); break;
+    case 'factory': sfxTone(98,.4,{gain:.018,type:'sawtooth'}); break;
+    case 'tower': sfxBell(523.25,0,.02); break;
+    case 'fox': sfxTone(587.33,.25,{gain:.015,type:'triangle'}); break;
+    case 'post': sfxNoise(.15,{freq:1500,gain:.012,filter:'bandpass'}); break;
+    case 'candy': sfxBell(1046.5,0,.015); break;
+    case 'archive': sfxTone(174.6,.5,{gain:.012}); break;
+  }
+}
+function setSfxMood(kind) {
+  if (kind === sfxMoodKind) return;
+  sfxMoodKind = kind;
+  clearInterval(sfxTimer); sfxTimer = 0;
+  if (kind && sfxOn && SFX_AMBIENT.includes(kind)) {
+    sfxCtx();
+    sfxTimer = setInterval(()=>sfxMoodTick(sfxMoodKind), 3200);
+  }
+}
+function sfxToggle() {
+  sfxOn = !sfxOn;
+  try { localStorage.setItem(SFX_KEY, sfxOn ? '1' : '0'); } catch {}
+  sfxBell(sfxOn?783.99:392,0,.045);
+  const b = document.getElementById('sfxBtn');
+  if (b) { b.textContent = sfxOn ? 'Звук' : 'Тишина'; b.setAttribute('aria-pressed', String(sfxOn)); b.title = sfxOn ? 'Выключить звук' : 'Включить звук'; }
+  if (!sfxOn) { clearInterval(sfxTimer); sfxTimer = 0; }
+  else if (sfxMoodKind) { sfxCtx(); sfxTimer = setInterval(()=>sfxMoodTick(sfxMoodKind), 3200); }
+  return sfxOn;
+}
+function sfxInit() {
+  const header = document.querySelector('header .group');
+  if (header && !document.getElementById('sfxBtn')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'sfxBtn'; b.className = 'ui quiet';
+    b.textContent = sfxOn ? 'Звук' : 'Тишина';
+    b.setAttribute('aria-pressed', String(sfxOn));
+    b.title = sfxOn ? 'Выключить звук' : 'Включить звук';
+    b.onclick = sfxToggle;
+    header.prepend(b);
+  }
+  document.body.addEventListener('pointerdown', () => { if (sfxOn) sfxCtx(); }, { once: true });
+  window.__sfx = {
+    ensure: () => sfxCtx(),
+    sfx: (n) => sfxPlay(n),
+    amb: { set: (i) => setSfxMood(typeof i === 'number' ? SFX_AMBIENT[i] : i) },
+    stats: () => ({...sfxStats}),
+    toggle: sfxToggle
+  };
+}
 let s = { at: 0, seen: [0], notes: {}, mode: 0 };
 const adminPreview = location.hash === '#admin';
 const KEY = 'buro.story.3';
@@ -2292,7 +2454,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
   const close = el('button', '×', 'dlg-close');
   close.type = 'button';
   close.setAttribute('aria-label', 'Закрыть');
-  close.onclick = () => { d.close(); };
+  close.onclick = () => { sfxPlay("closeBook"); d.close(); };
   const panel = el('div', null, 'dlg-panel');
   const content = el('div', null, 'dlg-content');
   panel.append(close);
@@ -2301,6 +2463,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
 
   const src = portraitFor(title === 'Кубик из коробки' ? 'Кубик' : who || title, nodes.map(n => n.textContent || '').join(' '));
   const talk = src && !title.startsWith('Ответ ');
+  sfxPlay(talk ? "hello" : "pageTurn");
   d.className = talk ? 'talk' : /^(Карта ·|Админ ·)/.test(title) ? 'places' : 'paper';
   if (talk) {
     const head = el('div', null, 'dlg-head');
@@ -2342,7 +2505,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
     }
     b.type = 'button';
     b.disabled = !o[1];
-    b.onclick = () => { d.close(); o[1](); };
+    b.onclick = () => { sfxPlay(o[3] === "commit" ? "warnHard" : "accept"); d.close(); o[1](); };
     box.append(b);
   }
   if (options.length) panel.append(box);
@@ -2365,6 +2528,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
   d.focus({ preventScroll: true });
 }
 function toast(text) {
+  sfxPlay("toast");
   const t = el('div', text, 'toast');
   t.setAttribute('role','status');
   t.setAttribute('aria-live','polite');
@@ -2374,7 +2538,7 @@ function toast(text) {
 }
 let recentNote = '';
 function record(title, text) {
-  s.notes[title] = text;
+  s.notes[title] = text; sfxPlay("record");
   recentNote = title.replace(/^\[\d+\]\s*/, '');
   save();
 }
@@ -2384,6 +2548,7 @@ function note(t, m) { s.notes[t] = m; save(); show(t, m); }
 function ready(sc) { return room === sc.room && !s[sc.id] && ok(sc.req); }
 
 function warn(kind, run) {
+  sfxPlay(kind === "early" ? "warnHard" : "warnSoft");
   if (kind === 'post') {
     show('Перед сверкой квитанции', 'После сверки волшебная почта уже не примет посылку по этому делу.',
       [['Пока подождать', () => {}, 1], ['Сверить квитанцию', run, false, 'commit']]);
@@ -2609,6 +2774,7 @@ function showProtocol() {
 /* ── финалы ────────────────────────────────────────────── */
 function endingByKey(k) { return DATA.ends.find(e => e.key === k); }
 function finish(k) {
+  sfxPlay(k === 10 ? "failReturn" : "winBig");
   if (s.end) return protocolScreen();
   const e = endingByKey(k);
   if (!e) return;
@@ -2661,6 +2827,7 @@ function protoList(rows) {
   return box;
 }
 function book() {
+  sfxPlay("folder");
   if (!s.mode) return mode();
   if (s.end) return protocolScreen();
   if (s.early) return finish(10);
@@ -2785,6 +2952,7 @@ function inspect(direct = false) {
   choices();
 }
 function mapView() {
+  sfxPlay("pageTurn");
   if (adminPreview) return show('Админ · Все локации', 'При выборе локации предметы появятся заново. Прогресс игры сохранён отдельно.',
     [['Головоломки', puzzles.admin, 1], ['Выйти на начальный экран', leavePreview], ...names.map((name,i) => [name, () => previewRoom(i)])]);
   if (!s.mode) return mode();
@@ -2795,6 +2963,8 @@ function mapView() {
       return [[n + ' · ' + (!s.letter ? 'нужно письмо' : i === 9 ? 'нужен допуск' : 'нужно приглашение'), null]];
     }));
 }
+function sfxBoot() { sfxInit(); }
+sfxBoot();
 function mode() {
   if (!s.mode || s.end) return modePick();
   const resume = () => { bkHide(); enter(s.at || 0); };
@@ -2811,10 +2981,12 @@ function chooseDifficulty(m) {
 }
 function start(m,difficulty=1) { bkHide(); s = { mode: m, difficulty, seen: [], notes: {}, at: 0 }; save(); enter(0); help(true); }
 function toggleHint() {
+  sfxPlay("press");
   hint = !hint;
   try {localStorage.setItem('buro.lens',hint ? '1' : '0');} catch {}
   const b = document.getElementById('lensBtn'); if (b) b.setAttribute('aria-pressed', hint ? 'true' : 'false'); }
 function bigText() {
+  sfxPlay("press");
   document.body.classList.toggle('big');
   const on = document.body.classList.contains('big');
   const b = document.getElementById('bigBtn');
@@ -2824,6 +2996,7 @@ function bigText() {
   toast(on ? 'Крупный текст включён' : 'Обычный текст');
 }
 function help(intro = false) {
+  sfxPlay("spring");
   if (s.end) return protocolScreen();
   if (s.early) return finish(10);
   const nodes = [], options = [];
@@ -3202,6 +3375,7 @@ function enter(i, from, keepPosition = false) {
   if (i === 5 && !adminPreview && !puzzles.completed('talk') && !s.seen.includes(5))
     return puzzles.open('talk', () => enter(5,from));
   queuedWalk = null; c.classList.remove('walking');
+  sfxPlay("door"); setSfxMood(SFX_AMBIENT[i] || null); sfxFirst(i, ROOM_FX[i]);
   room = s.at = i;
   if (!s.seen.includes(i)) s.seen.push(i);
   save(); path = []; after = null; spots = [];
@@ -3852,6 +4026,7 @@ function pixel(key,color,turn=0) {
 }
 function completed(id) { return !!(s[id] || s.puzzles?.[id]?.done); }
 function open(id,next,trial,skipConfirmed=false) {
+  sfxPlay("unlock");
   const state=trial || ((s.puzzles??={})[id]??={runs:{}});
   const level=trial ? trial.level : (s.difficulty??1);
   const q=state.runs[level]??={hints:0};
@@ -3859,11 +4034,11 @@ function open(id,next,trial,skipConfirmed=false) {
   const head=el('div',null,'pz-row'), tools=el('div',null,'pz-row');
   const live=()=>d.open && d.contains(wrap) && !state.done;
   const persist=()=>{if(!trial)save()};
-  const say=(msg,bad=false)=>{status.textContent=msg;status.className='pz-status'+(bad?' pz-bad':'')};
+  const say=(msg,bad=false)=>{sfxPlay(bad?"wrong":"clue");status.textContent=msg;status.className='pz-status'+(bad?' pz-bad':'')};
   status.setAttribute('role','status');
   function finish(skip=false,reason='') {
     if(!skip && !live())return;
-    state.done=skip?'skipped':'solved';persist();
+    state.done=skip?'skipped':'solved';sfxPlay(skip?'failReturn':'winSmall');persist();
     const actions=trial ? [['Ещё раз',()=>open(id,next,{level,runs:{}}),1],['Все головоломки',admin]] :
       [[{post:'Посмотреть выписку',hand:'Сравнить подписи',refusal:'Открыть журнал',talk:'Войти в башню'}[id],next,1]];
     show(titles[id], [reason,wins[id]].filter(Boolean).join('\n\n'),actions);
