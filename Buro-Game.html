@@ -1012,6 +1012,10 @@ header nav:has(#adminPuzzles){grid-template-columns:repeat(2,minmax(0,1fr)) auto
  header nav:has(#adminPuzzles) button.ui span:not(.aa){display:none}
 }
 
+.bk-page details.bk-small{max-width:100%;text-align:left}
+.bk-page details.bk-small summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.bk-page details.bk-small p{font:inherit;line-height:1.35;margin:6px 0;color:inherit}
+
 #d.puzzle{width:min(880px,98vw);max-width:98vw}
 #d.puzzle .dlg-panel{padding:clamp(14px,2vw,24px)}
 #d.puzzle .dlg-title{margin-bottom:10px}
@@ -1820,7 +1824,7 @@ header nav:has(#adminPuzzles){grid-template-columns:repeat(2,minmax(0,1fr)) auto
    ],
    [
     "p",
-    "В комнате можно выбрать действие из списка. На карте видно, какие места открыты."
+    "Текущая задача видна вверху. В комнате можно выбрать действие из списка. На карте видно, какие места открыты."
    ],
    [
     "p",
@@ -2211,7 +2215,7 @@ const clues = [
 ];
 function headerTask() {
   if (adminPreview || !s.mode || s.end || s.early) return task();
-  return (s.mode === 2 ? 'Свободное прохождение' : 'Класс') + ' · Подсказки у Кубика';
+  return s.mode === 1 ? task() : 'Свободное прохождение · Подсказки у Кубика';
 }
 const unlocked = new Set();
 try {
@@ -2226,7 +2230,7 @@ function rememberEnding() {
 rememberEnding();
 function progressText() {
   return 'Открыто концовок: ' + unlocked.size + ' из ' + DATA.ends.length +
-    ' · Подсказок использовано: ' + (s.hints || 0);
+    ' · Подсказок использовано:\u00a0' + (s.hints || 0);
 }
 function task() {
   if (adminPreview) return 'Админ · Карта открывает все локации';
@@ -2331,6 +2335,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
   for (const o of options) {
     const b = el('button', o[0]);
     if (o[2]) b.classList.add('primary');
+    if (o[3] === 'commit') b.classList.add('commit');
     if (o[3] === 'restart') {
       box.classList.add('notebook-actions');
       b.classList.add('restart');
@@ -2344,9 +2349,8 @@ function render(title, nodes, options = [], seal, taskText, who) {
   if (!d.open) d.showModal();
   guardUntil = performance.now() + 320;
   d.scrollTop = 0;
-  if (lastTap && performance.now() - lastTap.time < 450 &&
-      ['Перед отправкой','Перед сверкой квитанции','Перед встречей','Перед распаковкой','Ваше решение'].includes(title)) {
-    const yes = box.querySelector('.primary');
+  if (lastTap && performance.now() - lastTap.time < 450) {
+    const yes = box.querySelector('.commit');
     if (yes) {
       const r = yes.getBoundingClientRect();
       if (lastTap.y > r.top - 80 && lastTap.y < r.bottom + 80) {
@@ -2382,22 +2386,22 @@ function ready(sc) { return room === sc.room && !s[sc.id] && ok(sc.req); }
 function warn(kind, run) {
   if (kind === 'post') {
     show('Перед сверкой квитанции', 'После сверки волшебная почта уже не примет посылку по этому делу.',
-      [['Сверить квитанцию', run, 1], ['Пока подождать', () => {}]]);
+      [['Пока подождать', () => {}, 1], ['Сверить квитанцию', run, false, 'commit']]);
     return true;
   }
   if (kind === 'early') {
     show('Перед отправкой', 'Опустить коробку в лоток без сверки? После отправки расследование закончится.',
-      [['Опустить', run, 1], ['Пока придержать', () => {}]]);
+      [['Пока придержать', () => {}, 1], ['Опустить', run, false, 'commit']]);
     return true;
   }
   if (kind === 'invite' && !s.sweet) {
     show('Перед встречей', 'Когда мы заберём ответ, путешественник уйдёт из кондитерской. Угостить его карамелью уже не получится.\n\n' + (s.meet ? 'Вернёмся и угостим его конфетой?' : 'Сначала заглянем в кондитерскую, поговорим с ним и угостим конфетой?'),
-      [['Зайти в кондитерскую', () => enter(8)], ['Забрать ответ', run, 1]]);
+      [['Зайти в кондитерскую', () => enter(8), 1], ['Забрать ответ', run, false, 'commit']]);
     return true;
   }
   if (kind === 'out') {
     show('Перед распаковкой', 'Если распакуем Кубика, назад он уже не полезет. Подарить коробку с Кубиком уже не получится.' + (s.sweet ? ' И спросить Нового года о фантике уже не получится.' : ''),
-      [['Распаковать', run, 1], ['Оставить в коробке', () => {}]]);
+      [['Оставить в коробке', () => {}, 1], ['Распаковать', run, false, 'commit']]);
     return true;
   }
   return false;
@@ -2633,7 +2637,7 @@ const CONSEQ = {
 };
 function confirmEnding(e) {
   show('Ваше решение', CONSEQ[e.key] + '\n\nПосле подтверждения прохождение закончится.',
-    [['Подтвердить', () => finish(e.key), 1], ['Вернуться к решениям', finalMenu]]);
+    [['Вернуться к решениям', finalMenu, 1], ['Подтвердить', () => finish(e.key), false, 'commit']]);
 }
 
 /* ── блокнот и совещания ───────────────────────────────── */
@@ -2796,7 +2800,7 @@ function mode() {
   const resume = () => { bkHide(); enter(s.at || 0); };
   show('Толковое бюро · Новое расследование',
     'Текущее дело сохранено.\n\nЕсли начать заново, это сохранение исчезнет.',
-    [['Продолжить текущее', resume, 1], ['Начать заново', modePick], ['Отмена', resume]]);
+    [['Продолжить текущее', resume, 1], ['Начать заново', modePick, false, 'commit']]);
 }
 function modePick() {
   show('Толковое бюро · Новое расследование', 'Выберите режим.',
@@ -2846,6 +2850,8 @@ function help(intro = false) {
     el('p', '«Лупа» покажет подписи. Записи ищите в блокноте, а находки – в рюкзаке внизу.'),
     el('p', 'Стрелки или WASD – идти. E – действие рядом. B – блокнот. M – карта.')
   );
+  if (matchMedia('(max-width: 719px) and (orientation: portrait)').matches)
+    guide.append(el('p', 'Поверните телефон горизонтально, чтобы увеличить сцену.'));
   nodes.push(guide);
   options.unshift(['Понятно', () => {}]);
   if (adminPreview) options.push(['Головоломки',puzzles.admin]);
@@ -3246,6 +3252,7 @@ function enter(i, from, keepPosition = false) {
   for (const it of DATA.items) {
     const place = ITEM_PLACEMENT[it.flag];
     if (!place || place[0] !== i || (s[it.flag] && !['proof','report'].includes(it.flag))) continue;
+    if (i === 0 && it.flag !== 'report' && itemGone(it.flag)) continue;
     if (['meet','sweet'].includes(it.flag) && (s.invite || s.invite2)) continue;
     if (it.flag === 'invite2' && s.invite && (!s.snowgirl || s.drawing)) continue;
     const [, iu, iv] = place;
@@ -3289,6 +3296,13 @@ function enter(i, from, keepPosition = false) {
 }
 
 function itemGone(flag) {
+  // Обновляем видимость и после действий без повторного входа в бюро.
+  if (!adminPreview) {
+    if (flag === 'permit' && !s.post) return true;
+    if (flag === 'proof' && !s.proof && !(s.talk && s.refusal && (s.card || s.order || s.deal))) return true;
+    if (flag === 'report' && !s.proof && !s.report) return true;
+    if (flag === 'warrant' && !s.truth) return true;
+  }
   return (flag === 'invite2' && s.drawing) || (!!s[flag] && !['proof','report'].includes(flag));
 }
 function syncSceneActions() {
@@ -3369,7 +3383,7 @@ onkeydown = e => {
   const bkBox = document.getElementById('bk');
   if (bkBox && !bkBox.hidden) {
     if (e.key === 'Tab') {
-      const stops = [...bkBox.querySelectorAll('[tabindex="0"],button:not(:disabled),a[href]')]
+      const stops = [...bkBox.querySelectorAll('[tabindex="0"],button:not(:disabled),a[href],summary')]
         .filter(el => !el.closest('[inert]') && el.getClientRects().length);
       const first = stops[0], last = stops[stops.length - 1];
       if (!first || !stops.includes(document.activeElement) ||
@@ -3685,7 +3699,7 @@ function selectLevel(current, choose, back) {
   ],[['Назад',back],[current == null ? 'Начать' : 'Применить',()=>choose(selected),true]]);
   d.classList.add('pz-picker');
   const confirm = d.querySelector('.dlg-panel > .btns .primary');
-  select(current);
+  select(current ?? 1);
 }
 function settings(back) {
   selectLevel(s.difficulty ?? 1, level=>{s.difficulty=level;save();back()},back);
@@ -4322,6 +4336,8 @@ function bookCover() {
   page.push(el('p', 'Найдено предметов: ' + got + ' из ' + DATA.items.length +
     ' · сцен пройдено: ' + solved + ' из ' + DATA.scenes.length, 'bk-small'));
   page.push(el('p', progressText(), 'bk-small'));
+  const remaining = unlocked.size && endingHints();
+  if (remaining) page.push(remaining);
   page.push(el('p', 'Заявление принято', 'bk-accepted'));
   page.push(el('p', 'Отказаться от расследования нельзя.', 'bk-hint'));
   const resumable = s.mode && !s.end && !s.early;
@@ -4442,6 +4458,16 @@ function bookStart() {
 }
 
 /* финал на развороте */
+function endingHints() {
+  const hints = ['У кого коробка, а у кого конфеты?', 'Что общего у старой книги и протокола снеговиков?', 'Где хору репетировать до праздника?', 'Что требует инструкция?', 'Что будет без замены?', 'Кто может подменить дежурного?', 'Кто сохранил фантик, пока Кубик не просился наружу?', 'На какой срок Лис предлагает договор?', 'Кому досталась карамель, а кто остался в коробке?', 'Что примет волшебная почта до сверки?'];
+  const missing = DATA.ends.filter(e => !unlocked.has(e.key));
+  if (!missing.length) return null;
+  const block = el('details', null, 'bk-small');
+  block.append(el('summary', 'Намёки на другие концовки (' + missing.length + ')'));
+  for (const e of missing) block.append(el('p', '◆ ' + hints[e.key-1]));
+  block.ontoggle = pageOverflow;
+  return block;
+}
 function bookEnding() {
   bkState = 'ending';
   const e = endingByKey(s.end) || DATA.ends[0];
@@ -4480,9 +4506,8 @@ function bookEnding() {
     right.push(el('p', protocolVerdict(), 'bk-seal'), protoList(protocolRows(true)));
   }
   right.push(el('p', progressText(), 'bk-small'));
-  const hints = ['Кому предназначена коробка?', 'Можно ли изменить список получателей?', 'Кого ещё стоит пригласить?', 'Что требует инструкция?', 'Что будет без замены?', 'Кто может подменить дежурного?', 'Зачем сохранять фантик?', 'Чего хочет Лис?', 'Кто поместится в коробке?', 'Можно ли закончить дело до сверки?'];
-  const missing = DATA.ends.filter(e => !unlocked.has(e.key));
-  if (missing.length) right.push(el('p', missing.map(() => '◆').join(' ') + ' · ' + hints[missing[0].key-1], 'bk-small'));
+  const remaining = endingHints();
+  if (remaining) right.push(remaining);
   right.push(el('p', 'Кубик, секретарь расследования.', 'bk-sign'));
   bkRender(left, right, [
     ['Новое прохождение', () => { bkHide(); mode(); }, 'primary'],
