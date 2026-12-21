@@ -1270,7 +1270,11 @@ html:has(#rotateHint[open]){overflow:hidden}
 #d .dlg-portrait img{display:block;width:100%;height:auto;image-rendering:pixelated}
 #d.talk .dlg-panel{min-height:calc(var(--photo-width) + 2 * var(--inset))}
 #d.talk .dlg-portrait{box-sizing:border-box;aspect-ratio:1;padding:2px;overflow:hidden}
-#d.talk .dlg-portrait img{aspect-ratio:1;height:auto;object-fit:cover;object-position:center}
+@media(min-width:461px){
+ #d.talk.illustrated .dlg-portrait{top:50%;transform:translateY(-50%) rotate(-4deg)}
+ #d.talk.illustrated .dlg-panel::after{top:calc(50% - var(--photo-width) / 2 - var(--inset) + 4px)}
+}
+#d.talk .dlg-portrait img{aspect-ratio:1;height:100%;object-fit:cover;object-position:center}
 #d.places .dlg-portrait img{aspect-ratio:1;object-fit:cover;object-position:center}
 #d.places .btns button{text-align:center}
 /* Две ступени по 2 px. Внутренний угол продолжает контур рамки. */
@@ -1793,7 +1797,7 @@ bootScreen.showModal();
    "key": 7,
    "title": "Одна конфета",
    "button": "Узнать, зачем он сохранил фантик",
-   "req": "sweet !out",
+   "req": "sweet",
    "text": "Новый год достаёт аккуратно сложенный фантик. «А вы ведь тогда даже не знали, кто я». Он прячет его обратно. В полночь в протоколе появляется запись: «Одна конфета. Ценность установить не удалось».",
    "year": "Карамель помогла одному гостю. В книге по-прежнему нет следующего года."
   },
@@ -1996,7 +2000,7 @@ bootScreen.showModal();
    "flag": "gift",
    "short": "Подарок",
    "name": "Сладкий подарок",
-   "desc": "Кондитер сам выбрал конфеты и спрятал чек. Что внутри, знает только он.",
+   "desc": "Конфеты от Кондитера лежат в коробке Старого года. Коробка перевязана лентой. Подарок готов.",
    "icon": "gift"
   },
   {
@@ -3554,8 +3558,12 @@ function act(sc, force, exchange) {
   const question = exchange ? 'Детектив: «' + exchange[0] + '»' : '';
   if (exchange) line = exchange[1] + '\n\n' + line;
   if (sc.id === 'gift' && !s.caseBag) line = 'Конфеты я уже выбрал, чек спрятал. А вот коробка нужна особенная. У Старого года, помнится, была такая.';
-  if (sc.id === 'caseBag' && s.gift) extra += ' Как раз для ваших конфет.';
-  record('[' + sc.n + '] ' + sc.title, [question, line, extra, gloss].filter(Boolean).join('\n'));
+  if (sc.id === 'gift' && s.caseBag) line = 'Конфеты я выбрал, чек спрятал. Давайте вашу коробку. Вот так, и бантик сверху!';
+  const assembled = (sc.id === 'caseBag' && s.gift) || (sc.id === 'gift' && s.caseBag);
+  if (assembled) extra += (sc.id === 'caseBag'
+    ? ' Конфеты уже у вас? Тогда складываем их сюда, перевязываем лентой… Готово! Подарок собран!'
+    : 'Сладкий подарок собран!');
+  record('[' + sc.n + '] ' + (sc.id === 'gift' && !s.caseBag ? 'Выбрать конфеты' : sc.title), [question, line, extra, gloss].filter(Boolean).join('\n'));
   if (sc.id === 'deal') record('Обещание Лису', s.party ? 'Лис приглашён на площадь.' : 'Пригласить Лиса, если устроим общий праздник.');
   if (sc.id === 'invite2' || sc.id === 'invite') enter(room, undefined, true);
   taskEl.textContent = headerTask();
@@ -4105,13 +4113,20 @@ function talkCandy(who) {
 function candyPropRatio(flag) {
   return flag === 'gift' || flag === 'invite2' ? 1 : flag === 'sweet' ? .75 : .42;
 }
+function knowsApplicationNumber() {
+  return s.card || s.order || s.deal || s.talk || s.refusal || s.proof;
+}
 function inspectCandy(it) {
   const text = {
-    order: 'Книга раскрыта на странице декабрьских заказов. Попросите Кондитера найти заявку № 314.',
+    order: knowsApplicationNumber()
+      ? 'Книга раскрыта на странице декабрьских заказов. Попросите Кондитера найти заявку № 314.'
+      : 'В книге записаны декабрьские заказы. О них можно расспросить Кондитера.',
     meet: 'У витрины стоит Путешественник. Спросите, что он рисует.',
     sweet: s.meet ? 'Может, угостить Путешественника конфетой?' : 'Кому бы предложить карамель?',
-    invite2: 'На рисунке видна часовая башня. Узнайте у Кондитера, кому оставили рисунок.',
-    gift: 'Конфеты для подарка выбирает Кондитер.'
+    invite2: s.snowgirl || s.invite || s.invite2
+      ? 'На рисунке видна часовая башня. Узнайте у Кондитера, кому оставили рисунок.'
+      : 'Карандашный набросок. В углу листа остались следы ластика.',
+    gift: s.truth ? 'Попросите Кондитера выбрать конфеты для подарка.' : 'На прилавке лежат конфеты в разноцветных фантиках.'
   };
   show(it.name, text[it.flag], [['Закрыть', () => {}]]);
 }
@@ -4366,6 +4381,14 @@ function prop(id) {
     rect(10,12,5,3,edge); rect(11,11,3,5,edge);
     rect(11,12,3,3,'#821e31'); rect(11,12,2,2,'#b72f3b');
     rect(11,12,1,1,'#e66d50');
+  } else if (id==='caseBag') {
+    rect(3,3,18,9,ink);rect(4,4,16,7,'#ecc781');
+    rect(5,5,14,5,'#916044');
+    rect(1,9,22,6,ink);rect(2,10,20,4,'#ecbd67');
+    rect(3,11,18,2,'#643e32');
+    rect(2,13,20,9,ink);rect(3,14,18,7,teal);
+    rect(3,14,18,1,'#77b6a0');rect(3,20,18,1,'#193937');
+    rect(6,15,12,5,'#f5d996');rect(8,17,8,1,pen);
   } else if (id==='parcel') {
     // Крафтовая коробка, бордовая лента и две петли банта.
     const edge='#301529', shade='#79243a', silk='#ae3541';
@@ -4573,7 +4596,7 @@ function inBag(flag) {
     case 'sweet': // Фантик остался у Путешественника.
     case 'meet':  // Встреча записана в блокнот.
     case 'support': return false; // Зал предоставлен хору.
-    case 'parcel': return !s.post && !s.early;
+    case 'parcel': return !s.early;
     case 'box': return !s.out && s.end !== 9;
     case 'letter': return !s.hand;
     case 'post': return !(s.permit && s.bird && s.refusal && s.fox && s.card && s.minutes);
@@ -4599,7 +4622,18 @@ function inBag(flag) {
 function renderBag() {
   const bar = document.getElementById('bag');
   if (!bar) return;
-  const items = DATA.items.filter(it => inBag(it.flag));
+  const items = DATA.items.filter(it => inBag(it.flag)).map(it => {
+    if (it.flag === 'parcel' && s.post)
+      return {...it, name:'Коробка начальника · отправка по делу недоступна',
+        desc:'Коробка конфет осталась у вас. После сверки квитанции волшебная почта больше не принимает посылки по этому делу.'};
+    if (it.flag === 'gift' && !s.caseBag)
+      return {...it, short:'Конфеты', name:'Выбранные конфеты', bagIcon:'sweet',
+         desc:'Кондитер выбрал конфеты. Для подарка ещё нужна особенная коробка. Спросите о ней Старого года на площади.'};
+    return it;
+  });
+  if (s.caseBag && !s.gift)
+    items.push({flag:'caseBag',short:'Для подарка',name:'Коробка Старого года',
+      desc:'На коробке написано «Тому, кто придёт после меня». Вы сохранили её для подарка. Конфеты поможет выбрать Кондитер.'});
   if (s.mode && !s.sweet && !unusedItem('sweet'))
     items.unshift({flag:'sweet', short:'Карамель', name:'Карамель', desc:'Моя конфета. Можно кого-нибудь угостить.'});
   if (s.drawing && !s.invite2 && !s.talk)
@@ -4626,7 +4660,7 @@ function renderBag() {
     const b = el('button', null, 'slot' + (fresh.includes(it.flag) ? ' fresh' : ''));
     b.type = 'button';
     b.title = it.name;
-    b.innerHTML = '<span class="slot-ico">' + "<img alt='' src='" + prop(it.flag).toDataURL() + "'>" + '</span><span class="slot-name">' + it.short + '</span>';
+    b.innerHTML = '<span class="slot-ico">' + "<img alt='' src='" + prop(it.bagIcon || it.flag).toDataURL() + "'>" + '</span><span class="slot-name">' + it.short + '</span>';
     b.onclick = () => {
       const desc = it.flag === 'box' && !s.sweet && unusedItem('sweet')
         ? 'Кубик подсказывает из коробки. На фабрике его можно распаковать.' : it.desc;
@@ -4809,7 +4843,9 @@ function enter(i, from, keepPosition = false) {
       }
     } else spot(50, 32, 47, 26, 50, 67, info[i - 2], inspectSpot);
   }
-  for (const it of DATA.items) {
+  for (const source of DATA.items) {
+    const it = source.flag === 'gift' ? {...source,short:'Конфеты',name:'Конфеты на прилавке',sceneIcon:'sweet'}
+      : source.flag === 'proof' && !knowsApplicationNumber() ? {...source,name:'Сверка'} : source;
     const place = ITEM_PLACEMENT[it.flag];
     if (!place || place[0] !== i || (s[it.flag] && !['proof','report','history'].includes(it.flag))) continue;
     // Скрытые улики могут стать доступны без повторного входа в бюро.
@@ -4821,12 +4857,12 @@ function enter(i, from, keepPosition = false) {
       f:() => {
         if (i === 2) return inspectSnowItem(it);
         if (i === 3) return show(it.name, s.post ?
-          'На конверте знакомый номер заявки. Спросите о нём Деда Мороза.' :
+          (knowsApplicationNumber() ? 'На конверте знакомый номер заявки. Спросите о нём Деда Мороза.' : 'Среди открыток лежит конверт. Спросите о нём Деда Мороза.') :
           'На конверте виден почтовый штемпель. Сверьте его с квитанцией на почте.', [['Закрыть', () => {}]]);
         if (i === 4) return inspectFactory(it);
         if (i === 8) return inspectCandy(it);
         if (i === 6 && it.flag !== 'terms') {
-          const text = it.flag === 'fox' ? it.desc : 'В журнале есть запись о заявке № 314. Расспросите Лиса.';
+          const text = it.flag === 'fox' ? it.desc : knowsApplicationNumber() ? 'В журнале есть запись о заявке № 314. Расспросите Лиса.' : 'В журнале собраны записи о сделках. Расспросите Лиса.';
           return show(it.name,text,[['Закрыть', () => {}]]);
         }
         const sc = DATA.scenes.find(q => q.id === it.flag && q.room === room);
@@ -5338,7 +5374,7 @@ function draw(t) {
       a.fillStyle = '#b47843';
       a.fillRect(cx-24, cy-24, 48, 48);
     }
-    a.drawImage(prop(it.flag), cx-size/2, cy-propHeight/2, size, propHeight);
+    a.drawImage(prop(it.sceneIcon || it.flag), cx-size/2, cy-propHeight/2, size, propHeight);
     if (poster) {
       for (const dx of [-18,18]) {
         a.fillStyle = '#51291c';
