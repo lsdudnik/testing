@@ -174,3 +174,27 @@ test('late opening after watchdog still pauses and honors the reward', async () 
   assert.equal(rewards, 1); assert.equal(t.bridge.isPaused(), false);
   assert.deepEqual(outcomes, [false]);
 });
+
+
+test('watchdog never allows a second request while an SDK ad is unresolved', async () => {
+  const timers = new Map(); let id = 0;
+  const t = setup({
+    setTimeout(fn, ms) { const key = ++id; timers.set(key, { fn, ms }); return key; },
+    clearTimeout(key) { timers.delete(key); }
+  });
+  await t.bridge.initialized;
+  let ad, calls = 0, completed = 0;
+  t.sdk.adv = { showRewardedVideo({ callbacks }) { ad = callbacks; calls++; } };
+  t.bridge.rewarded(() => {}, () => completed++);
+  [...timers.values()].find(timer => timer.ms === 10000).fn();
+  t.bridge.rewarded(() => {}, () => completed++);
+  assert.equal(calls, 1); assert.equal(completed, 2);
+  const oldAd = ad; oldAd.onOpen(); oldAd.onClose();
+  t.bridge.rewarded(() => {}, () => completed++);
+  assert.equal(calls, 2);
+  oldAd.onError();
+  t.bridge.rewarded(() => {}, () => completed++);
+  assert.equal(calls, 2, 'late old callbacks must not unlock the new request');
+  ad.onError();
+  assert.equal(completed, 4);
+});

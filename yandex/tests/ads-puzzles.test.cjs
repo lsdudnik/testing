@@ -16,7 +16,7 @@ function setup(level = 0) {
       prepend(...x) { this.children.unshift(...x); }, replaceChildren(...x) { this.children = x; },
       setAttribute() {}, getContext() { return { fillRect() {}, clearRect() {} }; } };
   }
-  const ctx = { s: { difficulty: level, notes: {} }, el, sfxPlay() {},
+  const ctx = { s: { difficulty: level, notes: {} }, el, sfxOn: false, sfxPlay() {},
     save() { saved = JSON.parse(JSON.stringify(ctx.s)); },
     show(...args) { shown = args; },
     localStorage: { getItem(k) { return storage[k] ?? null; }, setItem(k,v) { storage[k] = String(v); } },
@@ -28,7 +28,8 @@ function setup(level = 0) {
   function all(n) { return [n, ...(n.children || []).flatMap(all)]; }
   function button(label) { return all(shown[1][0]).find(n => n.tag === 'button' && n.textContent === label); }
   function status() { return all(shown[1][0]).find(n => n.className?.startsWith('pz-status')).textContent; }
-  return { ctx, button, status, get ad() { return rewardCall; }, get ads() { return ads; }, get saved() { return saved; } };
+  function buttons(cls) { return all(shown[1][0]).filter(n => n.tag === 'button' && n.className?.split(' ').includes(cls)); }
+  return { ctx, button, buttons, status, get ad() { return rewardCall; }, get ads() { return ads; }, get saved() { return saved; } };
 }
 
 test('all puzzles preserve free hints and unlock saved details only after rewarded view', () => {
@@ -61,4 +62,41 @@ test('warehouse solution contains legal moves from the current position', () => 
     stacks[+to-1].push(piece);
   }
   assert.deepEqual(stacks, [[], [], [5,4,3,2,1]]);
+});
+
+
+async function settleMelody() { for (let i=0; i<50; i++) await Promise.resolve(); }
+
+test('melody keeps a partially entered round after reopening at all difficulty levels', async () => {
+  for (const level of [0, 1, 2]) {
+    const t=setup(level); t.ctx.api.open('talk',()=>{});
+    t.button('Начать').onclick(); await settleMelody();
+    const q=t.ctx.s.puzzles.talk.runs[level];
+    const lengths=[[2,3,4],[3,5,7],[4,6,8,10]][level];
+    const order=()=>level===2 ? q.notes.slice(0,lengths[q.round]).reverse() : q.notes.slice(0,lengths[q.round]);
+    t.buttons('pz-bell')[order()[0]].onclick();
+    assert.equal(t.saved.puzzles.talk.runs[level].pos,1,`save position at difficulty ${level}`);
+    t.ctx.s=JSON.parse(JSON.stringify(t.saved));
+    t.ctx.api.open('talk',()=>{});
+    assert.match(t.status(), /Продолжайте мелодию/);
+    const restored=t.ctx.s.puzzles.talk.runs[level];
+    const expected=level===2 ? restored.notes.slice(0,lengths[restored.round]).reverse() : restored.notes.slice(0,lengths[restored.round]);
+    t.buttons('pz-bell')[expected[1]].onclick();
+    if(level===0){
+      assert.equal(t.saved.puzzles.talk.runs[level].round,1);
+      assert.equal(t.saved.puzzles.talk.runs[level].pos,0,'new round starts at position zero');
+    } else assert.equal(t.saved.puzzles.talk.runs[level].pos,2);
+    await settleMelody();
+  }
+});
+
+test('melody replay and a wrong note reset saved partial position', async () => {
+  const t=setup(1); t.ctx.api.open('talk',()=>{}); t.button('Начать').onclick(); await settleMelody();
+  const q=t.ctx.s.puzzles.talk.runs[1];
+  t.buttons('pz-bell')[q.notes[0]].onclick(); assert.equal(t.saved.puzzles.talk.runs[1].pos,1);
+  t.button('Показать ещё раз').onclick(); assert.equal(t.saved.puzzles.talk.runs[1].pos,0);
+  await settleMelody();
+  t.buttons('pz-bell')[q.notes[0]].onclick(); assert.equal(t.saved.puzzles.talk.runs[1].pos,1);
+  t.buttons('pz-bell')[(q.notes[1]+1)%4].onclick(); assert.equal(t.saved.puzzles.talk.runs[1].pos,0);
+  await settleMelody();
 });
