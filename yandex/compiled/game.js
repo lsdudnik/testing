@@ -8475,6 +8475,7 @@ function bookEnding() {
   var remaining = endingHints();
   if (remaining) right.push(remaining);
   right.push(el('p', 'Кубик, секретарь расследования.', 'bk-sign'));
+  right.push(el('p', 'Автор игры: Леся Дудник', 'bk-small'));
   bkRender(left, right, [['Новое прохождение', function () {
     bkHide();
     mode();
