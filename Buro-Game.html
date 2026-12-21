@@ -853,13 +853,14 @@ header nav button.ui:focus-visible{outline:3px solid #fff2ce;outline-offset:2px}
  scrollbar-color:#f3d59e transparent;scroll-padding-inline:6px
 }
 #bag .bag-head{
- min-width:86px;justify-items:center;padding:8px 12px;gap:6px;
+ min-width:86px;justify-items:center;padding:6px 8px;gap:2px;
  border:1px solid var(--rim);border-radius:6px;background:linear-gradient(115deg,#ffebc9,#f6d6a8);
  box-shadow:inset 0 1px #fff1d0,0 1px 2px #63361455
 }
-#bag .bag-icon{display:block;width:40px;height:40px;image-rendering:pixelated}
+#bag .bag-label{font:700 14px/1 var(--type);color:var(--wine)}
+#bag .bag-icon{display:block;width:32px;height:32px;image-rendering:pixelated}
 #bag .bag-count{white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-height:540px){#bag .bag-icon{width:32px;height:32px}}
+@media(max-height:540px){#bag .bag-icon{width:26px;height:26px}}
 #bag .bag-count{font:700 calc(var(--t-task) * var(--k))/1 var(--type);color:var(--wine)}
 #bag .bag-empty{flex:1;min-width:0;padding:10px 14px;color:#ffebc7;line-height:1.3}
 #bag .slot{
@@ -934,6 +935,8 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #bag .bag-count{font-size:calc(var(--t-task) * var(--k));line-height:1.15;text-align:center;max-width:10ch}
 #bag .bag-head{position:sticky;left:0;z-index:1}
 #d .btns button:disabled{background:#efe4d2;color:#685847;border-color:#ae997d;cursor:default;box-shadow:none}
+#d .btns.branch-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:540px){#d .btns.branch-actions{grid-template-columns:1fr}}
 #d .btns.safe-choice{display:grid;grid-template-columns:1fr;gap:12px}
 #d .note-receipt{font:700 calc(var(--t-note) * var(--k))/1.35 var(--body);color:#365836;margin:10px 0 0}
 #c.walking{outline:3px solid #f4b55c;outline-offset:-5px;cursor:progress}
@@ -969,10 +972,12 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #d button.pz-btn{white-space:normal;min-width:0;min-height:42px;height:auto;max-width:100%;padding:7px 12px;border:1px solid #ae8057;border-radius:6px;background:#fff9ed;color:#67251e;box-shadow:0 2px #b38660;font:700 calc(var(--t-btn) * var(--k))/1.2 var(--body)}
 #d .pz-btn[hidden]{display:none}
 #d .pz-btn:disabled{opacity:.65}
+#d .pz-actions .pz-btn:disabled{opacity:.52;cursor:default}
+#d .pz-actions .pz-btn[data-picked]{opacity:1;background:#e7d7b7;color:#604327;border-color:#976641;box-shadow:none}
 #d .pz-btn:is(:hover,:active):not(:disabled){background:#f4dfbf;color:#522115;transform:none}
 #d .pz-btn:focus-visible{outline:3px solid #3b5976;outline-offset:2px;z-index:1}
-#d .pz-btn.pz-main,#d .pz-btn.mark2,#d .pz-belt[aria-pressed=true]{background:#852e29;color:#fff9ed}
-#d .pz-btn.mark1{background:#365b47;color:white}
+#d .pz-btn.pz-main,#d .pz-marks .pz-btn.mark2,#d .pz-belt[aria-pressed=true]{background:#852e29;color:#fff9ed}
+#d .pz-marks .pz-btn.mark1{background:#365b47;color:white}
 #d .pz-map{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,calc(var(--n) * 55px),max(320px,43dvh));max-width:100%;margin:auto;padding:5px;background:#654332;border-radius:6px;gap:2px}
 #d button.pz-cell{display:grid;place-items:center;padding:0;min-height:0;width:100%;aspect-ratio:1;border:0;border-radius:2px;background:#e2eff2;box-shadow:inset 0 -3px #adc5ce}
 #d button.pz-cell.visited{background:#9ab4ba;box-shadow:inset 0 0 0 3px #66858e}
@@ -980,8 +985,11 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #d .pz-cell canvas{width:95%;height:auto;aspect-ratio:1}
 #d .pz-drawers,#d .pz-actions{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
 #d .pz-drawer{background:linear-gradient(#fffaf0 62%,#f1d7a8);border:2px solid #ab7543;box-shadow:0 3px #72442b;padding:10px;display:grid;grid-template-rows:auto 1fr auto auto;gap:7px;border-radius:5px}
-#d .pz-drawer canvas{grid-row:1;grid-column:1;width:32px;height:32px}
-#d .pz-drawer strong{grid-row:1;grid-column:1;align-self:center;padding-left:36px}
+#d .pz-marks{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#d .pz-marks .pz-btn{min-width:0;padding-inline:2px;font-size:14px}
+@media(max-width:420px){#d .pz-marks{grid-template-columns:1fr}}
+#d .pz-drawer canvas{grid-row:1;grid-column:1;width:40px;height:40px}
+#d .pz-drawer strong{grid-row:1;grid-column:1;align-self:center;padding-left:44px}
 #d .pz-order{padding:10px;border:1px dashed #976641;border-radius:4px;background:#f9ebd0}
 #d .pz-belts,#d .pz-bells{display:flex;justify-content:center;gap:6px}
 #d .pz-belt,#d .pz-bell{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding:8px 2px}
@@ -989,7 +997,7 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #d .pz-belt[aria-pressed=true] strong{color:white}
 #d .pz-pack{background:linear-gradient(90deg,#d99a4b 44%,#ffde87 44% 56%,#d99a4b 56%);color:#412516;border:2px solid #734329;box-shadow:0 2px #75452d;padding:2px}
 #d .pz-bell{max-width:125px;justify-content:center;background:#f7ebd4}
-#d .pz-bell canvas{width:90%;height:auto;aspect-ratio:1}
+#d .pz-bell canvas{image-rendering:pixelated;width:90%;height:auto;aspect-ratio:1}
 #d .pz-bell.lit{background:#ffe390!important;box-shadow:inset 0 0 0 4px #8c321d,0 0 0 3px #f8b947;transform:translateY(-4px)}
 @media(max-width:600px){
  #d .pz-drawers,#d .pz-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1245,6 +1253,9 @@ html:has(#rotateHint[open]){overflow:hidden}
  border:1px solid #a27a48;background:#fff8de;box-shadow:2px 4px #71422755
 }
 #d .dlg-portrait img{display:block;width:100%;height:auto;image-rendering:pixelated}
+#d.talk .dlg-panel{min-height:calc(var(--photo-width) + 2 * var(--inset))}
+#d.talk .dlg-portrait{box-sizing:border-box;aspect-ratio:1;padding:2px;overflow:hidden}
+#d.talk .dlg-portrait img{aspect-ratio:1;height:auto;object-fit:cover;object-position:center}
 #d.places .dlg-portrait img{aspect-ratio:1;object-fit:cover;object-position:center}
 #d.places .btns button{text-align:center}
 /* Две ступени по 2 px. Внутренний угол продолжает контур рамки. */
@@ -1421,7 +1432,7 @@ bootScreen.showModal();
    "who": "Начальник",
    "line": "Попробуем, как советует Кубик, с конфетами? Вот коробка из моих запасов. Вашу карамель пока поберегите.",
    "extra": "А знаете, как работает волшебная почта? На коробке достаточно имени. Без адреса дойдёт, с запиской внутри – нет.",
-   "req": "idea"
+   "req": "idea !post"
   },
   {
    "room": 7,
@@ -1469,7 +1480,7 @@ bootScreen.showModal();
    "n": 8,
    "title": "Сравнить подписи",
    "who": "Архивариус",
-   "line": "Петля на «д», двойной росчерк. На письме и на образце одно и то же. По документам подпись принадлежит Новому году.",
+   "line": "Подписи совпадают! Видите петлю на «д» и двойной росчерк? Письмо подписал сам Новый год.",
    "extra": "В журнале приезжих есть графа «Кто встретил». Видите? Старый год. А графа «Адрес» пустая.",
    "req": "permit"
   },
@@ -1884,8 +1895,8 @@ bootScreen.showModal();
   },
   {
    "flag": "sweet",
-   "short": "Фантик",
-   "name": "Фантик",
+   "short": "Карамель",
+   "name": "Карамель",
    "desc": "Путешественник съел мою карамель, а фантик расправил и спрятал в карман.",
    "icon": "candy"
   },
@@ -2064,31 +2075,31 @@ bootScreen.showModal();
    ],
    [
     "strong",
-    "КЛАСС"
+    "Сюжет"
    ],
    [
     "p",
-    "Текущая задача видна вверху. В комнате можно выбрать действие из списка. На карте видно, какие места открыты."
+    "Кубик подскажет, куда идти и что делать дальше. Он проведёт вас по одному из возможных маршрутов. Вы можете в любой момент свернуть с него и исследовать город самостоятельно."
    ],
    [
     "p",
-    "Решайте вместе. Один из вас может вести протокол, другой – записывать улики, третий – читать реплики вслух."
-   ],
-   [
-    "p",
-    "Что-то пропустили? Загляните в блокнот. Там сохраняются улики и разговоры."
+    "На карте видны все доступные места."
    ],
    [
     "strong",
-    "СВОБОДНОЕ ПРОХОЖДЕНИЕ"
+    "Свободное расследование"
    ],
    [
     "p",
-    "Время не ограничено. Вы сами выбираете, куда идти и с кем говорить. На карте видны только те места, где вы уже побывали."
+    "Вы сами решаете, куда идти, с кем разговаривать и какие улики искать. Если понадобится помощь, обратитесь к Кубику."
    ],
    [
     "p",
-    "Изучайте улики и проверяйте свои версии в удобном темпе."
+    "На карте видны только те места, где вы уже побывали."
+   ],
+   [
+    "ps",
+    "За одно прохождение необязательно посетить все места и познакомиться со всеми героями. У этого дела есть разные пути и разные финалы."
    ]
   ],
   "controls": [
@@ -3010,13 +3021,13 @@ function sfxPlay(name) {
 function sfxMoodTick(kind) {
   if (!sfxOn || !SFX || d.open || !bkEl().hidden || document.hidden) return;
   if (kind === 'tower') {
-    for (let i=0;i<3;i++) materialSound('click',.27,i);
+    for (let i=0;i<3;i++) materialSound('click',.52,i);
   }
-  if (kind === 'bureau' && Math.random()<.25) materialSound('pencil',.35);
-  if (kind === 'post' && Math.random()<.08) sfxPlay('coo');
-  if (kind === 'fox' && Math.random()<.20) sfxPlay('pageTurn');
-  if (kind === 'archive' && Math.random()<.25) sfxPlay('pageTurn');
-  if (kind === 'candy' && Math.random()<.20) sfxBell(1046.5,0,.012);
+  if (kind === 'bureau' && Math.random()<.25) materialSound('pencil',.65);
+  if (kind === 'post' && Math.random()<.08) materialSound('pigeon',1.2);
+  if (kind === 'fox' && Math.random()<.20) materialSound('paper',1.25);
+  if (kind === 'archive' && Math.random()<.25) materialSound('paper',1.25);
+  if (kind === 'candy' && Math.random()<.20) sfxBell(1046.5,0,.022);
 }
 function stopMusic(fade = 0) {
   if (musicTimer) clearInterval(musicTimer);
@@ -3031,15 +3042,15 @@ function stopMusic(fade = 0) {
 // Метроном лисы: ровный тихий щелчок с лёгким акцентом.
 function metronomeTick() {
   if (!sfxOn || sfxMoodKind !== 'fox') return;
-  sfxNoise(.025,{freq:2600,gain:.012,filter:'bandpass'});
-  sfxTone(880,.03,{gain:.008,type:'sine'});
+  sfxNoise(.025,{freq:2600,gain:.022,filter:'bandpass'});
+  sfxTone(880,.03,{gain:.014,type:'sine'});
 }
 // Треск камина: короткие неправильные щелчки на фоне мягкого гула.
 function fireTick() {
   if (!sfxOn || sfxMoodKind !== 'residence') return;
   const n = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < n; i++) sfxNoise(.02 + Math.random() * .035, {
-    freq: 1200 + Math.random() * 2200, gain: .012 + Math.random() * .022,
+    freq: 1200 + Math.random() * 2200, gain: .026 + Math.random() * .042,
     filter: 'bandpass', delay: Math.random() * .45
   });
 }
@@ -3047,11 +3058,11 @@ function fireTick() {
 function conveyorTick() {
   if (!sfxOn || sfxMoodKind !== 'factory') return;
   conveyorStep = (conveyorStep + 1) % 8;
-  sfxNoise(.035,{freq:1800,gain:.014,filter:'bandpass'});
-  if (conveyorStep % 2 === 0) sfxTone(150,.07,{gain:.012,type:'triangle'});
+  sfxNoise(.035,{freq:1800,gain:.025,filter:'bandpass'});
+  if (conveyorStep % 2 === 0) sfxTone(150,.07,{gain:.022,type:'triangle'});
   if (conveyorStep === 0) {
-    sfxNoise(.09,{freq:850,gain:.026,filter:'bandpass'});
-    sfxTone(220,.12,{gain:.018,type:'triangle'});
+    sfxNoise(.09,{freq:850,gain:.046,filter:'bandpass'});
+    sfxTone(220,.12,{gain:.03,type:'triangle'});
   }
 }
 function stopAmbience(fade = .7) {
@@ -3077,7 +3088,9 @@ function startAmbience(kind) {
     osc.type = type; osc.frequency.value = freq; g.gain.value = gain;
     osc.connect(g); g.connect(bus); osc.start(t); nodes.push(osc);
   }
-  const [filterType, freq, gain, lfoRate] = spec.noise;
+  const [filterType, freq, baseGain, lfoRate] = spec.noise;
+  // Верхние частоты сильнее ослаблены при генерации сглаженного шума.
+  const gain = baseGain * (filterType === 'highpass' ? 5 : filterType === 'bandpass' ? 3 : 2.4);
   const len = Math.floor(ctx.sampleRate * 4), buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buf.getChannelData(0);
   let last = 0;
@@ -3130,7 +3143,7 @@ function startMusic(fade = 0) {
   const bus=musicBus=ctx.createGain();
   bus.roomName=sfxMoodKind;
   bus.gain.value=.0001;
-  bus.gain.setTargetAtTime(volume,ctx.currentTime,Math.max(.12,fade/3));
+  bus.gain.setTargetAtTime(volume * .68,ctx.currentTime,Math.max(.12,fade/3));
   bus.connect(ctx.destination);
   const beat=60/bpm;
   let bar=first, time=ctx.currentTime+.07;
@@ -3270,7 +3283,7 @@ const clues = [
 ];
 function headerTask() {
   if (adminPreview || !s.mode || s.end || s.early) return task();
-  return s.mode === 1 ? task() : 'Свободное прохождение';
+  return s.mode === 1 ? 'Рекомендация Кубика · ' + task() : 'Свободное расследование';
 }
 const unlocked = new Set();
 try {
@@ -3388,16 +3401,18 @@ function render(title, nodes, options = [], seal, taskText, who) {
   }
   if (taskText) {
     const t = el('div', null, 'dlg-task');
-    t.append(el('span', 'Задача', 'dlg-task-label'));
+    t.append(el('span', s.mode === 1 ? 'Рекомендация Кубика' : 'Задача', 'dlg-task-label'));
     t.append(el('span', taskText, 'dlg-task-text'));
     panel.append(t);
   }
   const box = el('div', null, 'btns');
+  const branch = options.some(o => o[3] === 'branch');
+  if (branch) box.classList.add('branch-actions');
   if (options.length >= 3) box.classList.add('many');
   for (const o of options) {
     const b = el('button', o[0]);
     if (o[2]) b.classList.add('primary');
-    if (o[3] === 'commit') b.classList.add('commit');
+    if (o[3] === 'commit' || o[3] === 'branch') b.classList.add(o[3]);
     if (o[3] === 'restart') {
       box.classList.add('notebook-actions');
       b.classList.add('restart');
@@ -3409,7 +3424,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
   }
   if (options.length) panel.append(box);
   if (!d.open) d.showModal();
-  guardUntil = performance.now() + 320;
+  guardUntil = performance.now() + (branch ? 500 : 320);
   d.scrollTop = 0;
   if (lastTap && performance.now() - lastTap.time < 450) {
     const yes = box.querySelector('.commit');
@@ -3446,29 +3461,27 @@ function note(t, m) { s.notes[t] = m; save(); show(t, m); }
 /* ── сцены ─────────────────────────────────────────────── */
 function ready(sc) { return room === sc.room && !s[sc.id] && ok(sc.req); }
 
-function warn(kind, run) {
-  sfxPlay(kind === "early" ? "warnHard" : "warnSoft");
+function branchChoice(kind, run) {
   if (kind === 'post') {
-    show('Перед сверкой квитанции', 'После сверки волшебная почта уже не примет посылку по этому делу.',
-      [['Пока подождать', () => {}, 1], ['Сверить квитанцию', run, false, 'commit']]);
-    return true;
+    show('Как поступить на почте?',
+      'Можно сверить квитанцию и продолжить расследование или пока отложить сверку. После сверки отправить посылку по этому делу уже не получится.',
+      [['Вернуться на почту', () => {}], ['Сверить квитанцию', run, false, 'branch']]);
+  } else if (kind === 'early') {
+    show('Отправить подарок сейчас?',
+      'Отправка коробки завершит дело. Если хотите продолжить расследование, оставьте коробку у себя.',
+      [['Оставить коробку у себя', () => {}], ['Отправить и завершить дело', run, false, 'branch']]);
+  } else if (kind === 'invite') {
+    const here = room === 8;
+    show('Когда забрать ответ?', s.meet
+      ? 'После получения ответа поговорить с Путешественником в кондитерской уже не получится.'
+      : 'После получения ответа одна из встреч в кондитерской станет недоступна.',
+      [[here ? 'Остаться в кондитерской' : 'Зайти в кондитерскую', () => { if (!here) enter(8); }],
+       ['Забрать ответ сейчас', run, false, 'branch']]);
+  } else if (kind === 'out') {
+    show('Распаковать Кубика?',
+      'Кубик может подсказывать и из коробки. Если выпустить его сейчас, обратно он уже не полезет.',
+      [['Оставить в коробке', () => {}], ['Распаковать Кубика', run, false, 'branch']]);
   }
-  if (kind === 'early') {
-    show('Перед отправкой', 'Опустить коробку в лоток без сверки? После отправки расследование закончится.',
-      [['Пока придержать', () => {}, 1], ['Опустить', run, false, 'commit']]);
-    return true;
-  }
-  if (kind === 'invite' && !s.sweet) {
-    show('Перед встречей', 'Когда мы заберём ответ, путешественник уйдёт из кондитерской. Угостить его карамелью уже не получится.\n\n' + (s.meet ? 'Вернёмся и угостим его конфетой?' : 'Сначала заглянем в кондитерскую, поговорим с ним и угостим конфетой?'),
-      [['Зайти в кондитерскую', () => enter(8), 1], ['Забрать ответ', run, false, 'commit']]);
-    return true;
-  }
-  if (kind === 'out') {
-    show('Перед распаковкой', 'Если распакуем Кубика, назад он уже не полезет. Подарить коробку с Кубиком уже не получится.' + (s.sweet ? ' И спросить Нового года о фантике уже не получится.' : ''),
-      [['Оставить в коробке', () => {}, 1], ['Распаковать', run, false, 'commit']]);
-    return true;
-  }
-  return false;
 }
 
 const interviews = {
@@ -3497,10 +3510,10 @@ const explanations = {
 function act(sc, force, exchange) {
   if (!ready(sc) && !force) return inspect();
   if (!force) {
-    if (sc.id === 'post') return warn('post', () => act(sc, true));
-    if (sc.id === 'early') { warn('early', () => act(sc, true)); return; }
-    if ((sc.id === 'invite' || sc.id === 'invite2') && !s.sweet) { warn('invite', () => act(sc, true)); return; }
-    if (sc.id === 'out') { warn('out', () => act(sc, true)); return; }
+    if (sc.id === 'post') return branchChoice('post', () => act(sc, true));
+    if (sc.id === 'early') return branchChoice('early', () => act(sc, true));
+    if ((sc.id === 'invite' || sc.id === 'invite2') && !s.sweet) return branchChoice('invite', () => act(sc, true));
+    if (sc.id === 'out') return branchChoice('out', () => act(sc, true));
   }
 
   if (['post','hand','refusal','talk'].includes(sc.id) && !puzzles.completed(sc.id))
@@ -3512,10 +3525,7 @@ function act(sc, force, exchange) {
   }
   s[sc.id] = true;
   let line = sc.line, extra = sc.extra;
-  if (sc.id === 'parcel' && s.post) {
-    line = 'Письмо на почте уже проверили? Оставлю конфеты здесь, вдруг понадобятся к празднику.';
-    extra = '';
-  } else if (sc.id === 'parcel' && s.sweet) line = 'Одну карамель вы уже подарили? Тогда берите коробку из моих запасов.';
+  if (sc.id === 'parcel' && s.sweet) line = 'Одну карамель вы уже подарили? Тогда берите коробку из моих запасов.';
   if (sc.id === 'caseBag' && s.talk) extra = 'Можно оставить коробку у вас? Боюсь, от меня он её не примет.';
   if (sc.id === 'old' && s.invite2) {
     line = 'Так он сам вас пригласил? Ну и славно. Я обещал ему никому не говорить, где он живёт.';
@@ -3560,7 +3570,7 @@ function act(sc, force, exchange) {
   let options = [];
   if (sc.id === 'refusal' && !s.box && !s.out)
     options.push(['Заказ «Упаковать упаковщика»', () => show('Кубик', 'Подождите. А почему вы оба на меня смотрите?',
-      [['Спросить Кубика', () => act(DATA.scenes.find(it => it.id === 'box'))], ['Оставить автомат в покое', () => {}]])]);
+      [['Спросить Кубика', () => act(DATA.scenes.find(it => it.id === 'box'))], ['Не упаковывать Кубика', () => {}]])]);
   if (sc.id === 'letter') options.push(['Версии Кубика', () => act(DATA.scenes.find(x => x.id === 'idea'))]);
   if (sc.id === 'truth') options.unshift(['Предложить решение', finalMenu]);
   if (sc.id === 'early') {
@@ -3569,11 +3579,13 @@ function act(sc, force, exchange) {
   }
   else {
     if (extra) line += '\n\n' + extra;
-    options.push(['Вернуться в комнату', () => {}]);
+    options.push([sc.room === 1 && sc.who === 'Старый год' ? 'Понятно' : 'Вернуться в комнату', () => {}]);
   }
   const nodes = String(line).split('\n\n').map(t => el('p', t));
   if (question) nodes.unshift(el('p', question, 'note'));
   if (gloss) nodes.push(el('p', gloss, 'note'));
+  const speaker = sc.id === 'invite' ? 'Старый год' : sc.who;
+  if (dialogueDone(speaker)) nodes.push(dialogueNote(speaker));
   render(sc.who, nodes, options, null, null, sc.who);
 }
 
@@ -3616,6 +3628,11 @@ function caseQuestions() {
 }
 function protocolDraft(index) {
   if (!s.proof) return book();
+  if (index == null && !s.answers && !s.draft?.length) {
+    return show('Финал расследования',
+      'Вы раскрыли дело и готовы составить протокол?\n\nВпереди три вопроса по делу и окончательное решение в башне. До выбора решения вы сможете вернуться к расследованию и исправить ответы.',
+      [['Продолжить расследование', () => {}], ['Составить протокол', () => protocolDraft(0), 1]]);
+  }
   if (!s.draft) s.draft = [...(s.answers || [])];
   const questions = caseQuestions();
   const i = typeof index === 'number' ? index : questions.findIndex((q,j) => s.draft[j] == null);
@@ -3665,9 +3682,9 @@ function showProtocol() {
   if (!s.report || !s.answers) return protocolDraft();
   const next = s.truth ? '' : '\n\nОсталось узнать, чего хотел сам Новый год. Вернитесь в башню и поговорите с ним.';
   show('Протокол · Толковое бюро', protocolRows().map(r => r[0] + '. ' + r[1] + ' ' + r[2]).join('\n\n') + next,
-    [[s.truth ? 'Предложить решение' : 'Выслушать гостя', () => {
+    [[s.truth ? 'Предложить решение' : 'Перейти в башню', () => {
       enter(5);
-      if (s.truth) finalMenu(); else act(DATA.scenes.find(sc => sc.id === 'truth'));
+      if (s.truth) finalMenu();
     }], ['Исправить ответы', () => protocolDraft(0)], ['Карта', mapView]]);
 }
 
@@ -3724,12 +3741,12 @@ function confirmEnding(e, back) {
     [['Вернуться к решениям', back, 1], ['Подтвердить', () => finish(e.key), false, 'commit']]);
 }
 
-/* ── блокнот и совещания ───────────────────────────────── */
+/* ── блокнот и версии ───────────────────────────────── */
 function entryList() {
-  return Object.keys(s.notes).map(k => {
-    const m = /^\[(\d+)\]\s*(.*)$/.exec(k);
-    return { n: m ? +m[1] : null, t: m ? m[2] : k, k };
-  }).sort((a, b) => (a.n || 99) - (b.n || 99));
+  // Сохраняем порядок добавления и исходные ключи старых сохранений.
+  return Object.keys(s.notes).map(k => ({
+    k, t: k.replace(/^\[\d+\]\s*/, '').replace(/^Кубик подсказал \(\d+\):/, 'Кубик подсказал:')
+  }));
 }
 function protoList(rows) {
   const box = el('div', null, 'proto');
@@ -3842,15 +3859,15 @@ function book(position = [0,0]) {
   const ents = entryList();
   if (!ents.length) left.append(el('p', 'Записей пока нет. Начните с осмотра комнаты.', 'muted'));
   else {
-    const ol = el('ol', null, 'ev');
+    const list = el('ul', null, 'ev');
     for (const e of ents) {
       const li = el('li');
-      const b = el('button', (e.n ? '[' + e.n + '] ' : '') + e.t, 'ev-item');
+      const b = el('button', e.t, 'ev-item');
       b.type = 'button';
       b.onclick = () => { d.close(); show(e.t, s.notes[e.k], [['Назад', () => book(position)]]); };
-      li.append(b); ol.append(li);
+      li.append(b); list.append(li);
     }
-    left.append(ol);
+    left.append(list);
   }
 
   const alternatives = DATA.scenes.filter(sc =>
@@ -3866,7 +3883,7 @@ function book(position = [0,0]) {
       b.onclick = () => {
         d.close();
         if (room !== sc.room) enter(sc.room);
-        if (ready(sc)) act(sc);
+        if (sc.room !== 2 && ready(sc)) act(sc);
       };
       li.append(b); list.append(li);
     }
@@ -3892,7 +3909,7 @@ function book(position = [0,0]) {
   if (!s.proof && ok('talk refusal') && ['card', 'order', 'deal'].some(k => s[k])) a.push(['Сопоставить № 314', compare, 1]);
   if (s.proof && !s.report) a.push(['Заполнить протокол', protocolDraft, 1]);
   else if (s.proof && s.report) a.push(['Протокол целиком', showProtocol]);
-  if (s.post) a.push(['Совещание', debate]);
+  if (s.post) a.push(['Записать версии', debate]);
   a.unshift(['Новая игра', mode, false, 'restart']);
   render('Блокнот · 31/12', [spread], a);
   notebookPages(spread, position);
@@ -3900,22 +3917,28 @@ function book(position = [0,0]) {
     if (!d.open && bkEl().hidden) document.querySelector('[data-ico="book"]')?.focus({preventScroll:true});
   }, {once:true});
 }
+const versionTitles = ['Кому выгоден вечный декабрь?', 'Почему мог появиться отказ?', 'Какой исход вы готовы поддержать?', 'Что пока не сходится?'];
+// Сохраняем порядок записей из прежних прохождений.
+if (Object.keys(s.notes).some(k => /^Совещание [1-4]$/.test(k))) {
+  s.notes = Object.fromEntries(Object.entries(s.notes).map(([k,v]) =>
+    [/^Совещание [1-4]$/.test(k) ? versionTitles[Number(k.slice(-1))-1] : k, v]));
+}
 function debate() {
   const i = s.truth ? 2 : s.talk ? 1 : 0;
-  const q = ['Кому выгоден вечный декабрь?', 'Почему мог появиться отказ?', 'Какой исход вы готовы поддержать?'][i];
+  const q = versionTitles[i];
   const variants = [['Снеговикам', 'Лису', 'Другой мотив'], ['Ошибка в правилах', 'Чужое давление', 'Личная обида'], [...decisionGroups.map(([title]) => title)]][i];
   const saveOpinion = (n, question, answer) => {
-    record('Совещание ' + n, question + ' – ' + answer);
+    record(versionTitles[n - 1], question + ' – ' + answer);
     show('Кубик', n === 4 ? 'Записал. Посмотрим, какая улика поможет нам это понять.' : 'Так и запишу. А что пока не сходится?',
-      n === 4 ? [['Блокнот', book]] : [['Обсудить сомнения', doubts], ['Блокнот', book]]);
+      n === 4 ? [['Блокнот', book]] : [['Записать сомнения', doubts], ['Блокнот', book]]);
   };
   function doubts() {
     const question = 'Что в этой истории вы пока не можете объяснить?';
     const answers = ['Почему он сам отправил письмо', 'Кто мог его заменить', s.card ? 'Почему Дед Мороз пропустил конверт' : 'Почему он отказался от дежурства'];
-    show('Совещание 4', question, answers.map(t => [t, () => saveOpinion(4, question, t)]));
+    show('Записать сомнения', question, answers.map(t => [t, () => saveOpinion(4, question, t)]));
   }
-  show('Совещание ' + (i + 1), q + '\n\nВерсию в блокноте можно изменить.',
-    [...variants.map(t => [t, () => saveOpinion(i + 1, q, t)]), ['Обсудить сомнения', doubts]]);
+  show('Записать версии', q + '\n\nВыберите версию, и Кубик запишет её в блокнот. Позже выбор можно изменить.',
+    [...variants.map(t => [t, () => saveOpinion(i + 1, q, t)]), ['Записать сомнения', doubts]]);
 }
 
 /* ── осмотр и карта ────────────────────────────────────── */
@@ -3924,31 +3947,242 @@ function takeDrawing() {
   const line = 'Снегурочка передала, что вы уже знаете дорогу. А вот и рисунок. Ваш знакомый сам нарисовал башню и попросил отдать вам.';
   record('Рисунок путешественника', line);
   syncSceneActions();
+  if (dialogueDone('Кондитер')) return idleDialogue('Кондитер', line);
   show('Кондитер', line, [['Вернуться в комнату', () => {}]]);
+}
+const courierLines = [
+  'Детектив, вы не видели мой квадратный рюкзак?',
+  'Я требую самокат!',
+  'У голубя есть крылья. А у меня что?',
+  'Мне обещали карьерный рост. Пока растёт только количество посылок.',
+  'Доставка за пятнадцать минут? Вы видели этот снег?',
+  'А у вас в Бюро вакансий нет?',
+  'Если я доставлю письмо самому себе, мне заплатят?',
+  'Кто опять заказал снег в Квартал снеговиков?',
+  'Я вообще-то до шести работаю.',
+  'Нет, я не опоздал. Это часы спешат.'
+];
+function dialogueDone(who) {
+  switch (who) {
+    case 'Начальник': return s.letter && (s.parcel || s.post) && s.permit && s.warrant;
+    case 'Старый год': return s.caseBag && s.old && (s.invite || s.invite2);
+    case 'Архивариус': return s.hand && s.history;
+    case 'Голубь': return s.bird;
+    case 'Курьер': return true;
+    case 'Дед Мороз': return s.card;
+    case 'Снегурочка': return s.snowgirl;
+    case 'Кондитер': return s.order && s.gift && (s.invite2 || s.drawing);
+    case 'Путешественник': return s.sweet;
+    case 'Феликс': return s.refusal;
+    case 'Геннадий Петрович': return s.support;
+    case 'Секретарь снеговиков': return s.minutes;
+    case 'Лис': return s.deal;
+    case 'Новый год': return s.truth;
+    default: return false;
+  }
+}
+function dialogueNote(who) {
+  return el('p', dialogueDone(who) ? 'Разговор по делу завершён.' : 'Пока нет новых вопросов.', 'note');
+}
+function idleDialogue(who, line, actions = []) {
+  show(who, [el('p', line), dialogueNote(who)], [...actions, ['Понятно', () => {}]]);
+}
+function talkOldYear() {
+  const actions = DATA.scenes.filter(sc => ready(sc) && (sc.who === 'Старый год' || sc.id === 'invite'));
+  if (actions.length === 1) return act(actions[0]);
+  if (actions.length) return show('Старый год', 'Чем могу помочь?', actions.map(sc => [sc.title, () => act(sc)]));
+  const line = s.old ? 'Спасибо за помощь с чемоданом, детектив.' :
+    !s.bird ? 'Спросите почтового голубя, кто принёс письмо.' :
+    'Сначала сверьте подпись в архиве. Потом поговорим о встрече.';
+  idleDialogue('Старый год', line);
+}
+function randomDialogue(name, lines, bonus) {
+  const bag = [...lines];
+  return () => {
+    let line;
+    if (bag.length) {
+      [line] = bag.splice(Math.floor(Math.random() * bag.length), 1);
+    } else {
+      bag.push(...lines);
+      line = bonus;
+    }
+    idleDialogue(name, line);
+  };
+}
+const talkCourier = randomDialogue('Курьер', courierLines,
+  'Детектив, если вы меня допрашиваете, то я хочу адвоката. И самокат.');
+const frostJoke = randomDialogue('Дед Мороз', [
+  'Бороду в шарф заправлять или поверх? Триста лет каждую зиму решаю.',
+  'В этом году трое детей попросили у меня пятёрку по математике. Сижу, решаю.',
+  'Кто-то попросил на Новый год тишины. Я ему барабан уже упаковал.',
+  'Олени нашли шагомер. Теперь до каждой крыши идём пешком.',
+  'А вы в детстве стихи у ёлки читали? Я могу поднять архив.',
+  'Вчера примерил красную шапку без опушки. Собственные олени не узнали.',
+  'На телефоне поставил разблокировку по лицу. Теперь после каждой метели приходится расчёсываться.',
+  'Один мальчик каждый год просит братика. В этом году написал: «Хватит».',
+  'Снегурочка велела мне больше двигаться. Спрятала пульт.',
+  'Самый тяжёлый подарок в мешке? Набор юного геолога. С образцами.'
+], 'Детектив, это уже одиннадцатый вопрос. Теперь моя очередь. Стишок знаете?');
+function talkNewYear() {
+  const scene = DATA.scenes.find(sc => sc.who === 'Новый год' && ready(sc));
+  if (scene) return act(scene);
+  if (s.truth) return idleDialogue('Новый год', 'Теперь решение за вами, детектив.', [['Предложить решение', finalMenu]]);
+  idleDialogue('Новый год', s.refusal ? 'Вы уже составили протокол? Я подожду здесь.' :
+    'Загляните на фабрику. Я разрешаю проверить мою заявку.');
+}
+function inspectClock() {
+  const options = [];
+  if (s.truth) options.push(['Предложить решение', finalMenu]);
+  options.push(['Закрыть', () => {}]);
+  show('Хронометр', 'С каждой минутой цифры на январской странице становятся бледнее.', options);
+}
+function onClock(a,b) {
+  const dx = Math.abs(a-80);
+  return Math.hypot(dx,b-27) <= 17.5 ||
+    Math.hypot(dx-22,b-28)<=4.5 || Math.hypot(dx-24,b-35)<=5.5 ||
+    Math.hypot(dx-21,b-40)<=9.5 ||
+    (dx<=1.5 && b>=44 && b<=55) ||
+    (dx<=11.5 && b>=52 && b<=57) || Math.hypot(dx,b-55.5)<=5;
+}
+function talkSnowman(who) {
+  const scene = DATA.scenes.find(sc => sc.who === who && ready(sc));
+  if (scene?.id === 'support') return show(who, 'Летом нашему хору негде репетировать.', [
+    [scene.title, () => act(scene)], ['Вернуться', () => {}]
+  ]);
+  if (scene) return act(scene);
+  const line = who === 'Секретарь снеговиков'
+    ? s.minutes ? 'Копия протокола уже у вас.' : !s.plan ? 'Сначала поговорите с Геннадием Петровичем.' : 'Принесите квитанцию с почты.'
+    : s.support ? 'Хор уже репетирует!' : 'Протокол собрания хранится у секретаря.';
+  idleDialogue(who, line);
+}
+function inspectSnowItem(it) {
+  const text = {
+    plan: 'На листовке нарисован ледяной колпак. Расспросите Геннадия Петровича.',
+    minutes: 'Здесь проходило собрание. Копию протокола можно попросить у секретаря.',
+    support: 'На бирке написано «Морозильный зал». Спросите Геннадия Петровича о репетициях хора.'
+  };
+  show(it.name, text[it.flag], [['Закрыть', () => {}]]);
+}
+function talkSnowgirl() {
+  const scene = DATA.scenes.find(sc => sc.id === 'snowgirl');
+  if (ready(scene)) return act(scene);
+  const line = s.snowgirl ? 'Я уже рассказала вам всё, что знаю о подписи.' :
+    !s.bird ? 'Спросите у почтового голубя, кто принёс письмо.' :
+    'Принесите образец подписи из архива. Я взгляну.';
+  idleDialogue('Снегурочка', line);
+}
+function talkFrost() {
+  const card = DATA.scenes.find(sc => sc.id === 'card');
+  if (!s.mode || s.end || s.early) return inspectSpot();
+  if (card && ready(card)) return act(card);
+  frostJoke();
+}
+function talkFox() {
+  const scene = DATA.scenes.find(sc => sc.who === 'Лис' && ready(sc));
+  if (scene?.id === 'deal') return show('Лис', 'Что скажете насчёт приглашения?', [
+    [scene.title, () => act(scene)], ['Пока не обещать', () => {}]
+  ]);
+  if (scene) return act(scene);
+  idleDialogue('Лис', s.terms ? 'Приятно было иметь с вами дело, детектив.' : s.deal ? 'Договор на зелёном кресле. Мелкий шрифт особенно рекомендую.' :
+    'Сначала загляните на почту, детектив.');
+}
+function talkFelix() {
+  const scene = DATA.scenes.find(sc => sc.id === 'refusal');
+  if (ready(scene)) return act(scene);
+  idleDialogue('Феликс', s.refusal ? 'Выписка из папки уже у вас, детектив.' :
+    'Принесите квитанцию с почты. Без номера я не найду заявку.');
+}
+function inspectFactory(it) {
+  if (it.flag === 'refusal') return show(it.name, s.post ?
+    'Чтобы сверить заявку с записями в папке, обратитесь к Феликсу.' :
+    'Для поиска заявки нужна квитанция с почты.', [['Закрыть', () => {}]]);
+  const box = DATA.scenes.find(sc => sc.id === 'box');
+  const choices = ready(box) ? [[box.title, () => act(box)]] : [];
+  show('Упаковочный автомат', 'Коробка как раз по размеру Кубика.', [...choices, ['Закрыть', () => {}]]);
+}
+function talkCandy(who) {
+  const actions = DATA.scenes.filter(sc => sc.who === who && ready(sc))
+    .map(sc => [sc.title, () => act(sc)]);
+  if (who === 'Кондитер' && s.invite && s.snowgirl && !s.drawing)
+    actions.push(['Забрать рисунок', takeDrawing]);
+  const idle = who === 'Кондитер' ? 'Если понадоблюсь, я за прилавком.' : 'Спасибо за конфету, детектив.';
+  if (!actions.length) return idleDialogue(who, idle);
+  show(who, 'Слушаю вас, детектив.', [...actions, ['Закрыть', () => {}]]);
+}
+function candyPropRatio(flag) {
+  return flag === 'gift' || flag === 'invite2' ? 1 : flag === 'sweet' ? .75 : .42;
+}
+function inspectCandy(it) {
+  const text = {
+    order: 'Книга раскрыта на странице декабрьских заказов. Попросите Кондитера найти заявку № 314.',
+    meet: 'У витрины стоит Путешественник. Спросите, что он рисует.',
+    sweet: s.meet ? 'Может, угостить Путешественника конфетой?' : 'Кому бы предложить карамель?',
+    invite2: 'На рисунке видна часовая башня. Узнайте у Кондитера, кому оставили рисунок.',
+    gift: 'Конфеты для подарка выбирает Кондитер.'
+  };
+  show(it.name, text[it.flag], [['Закрыть', () => {}]]);
+}
+function talkPigeon() {
+  sfxPlay('coo');
+  const bird = DATA.scenes.find(sc => sc.id === 'bird');
+  if (ready(bird)) return act(bird);
+  idleDialogue('Голубь', s.bird ? 'Я уже всё рассказал, детектив. Меня у окошка ждут.' :
+    'Сначала сверьте квитанцию с журналом на столе.');
+}
+const npcMasks = new Map();
+function onNpc(o,a,b) {
+  const im = npcImages[o.sprite];
+  if (!im?.naturalWidth) return false;
+  let mask = npcMasks.get(im);
+  if (!mask) {
+    const canvas = document.createElement('canvas');
+    canvas.width = im.naturalWidth;
+    canvas.height = 308;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(im,0,0);
+    mask = ctx.getImageData(0,0,canvas.width,308).data;
+    npcMasks.set(im,mask);
+  }
+  // Учитываем отражение спрайта и дыхание последнего кадра.
+  const br = o.breath || 0;
+  const col = Math.floor(im.naturalWidth/2 + (o.mirrored ? o.a-a : a-o.a)*20/(1-br*.5));
+  const row = Math.floor(308+(b-o.feet)*20/(1+br));
+  return col>=0 && col<im.naturalWidth && row>=0 && row<308 && mask[4*(row*im.naturalWidth+col)+3]>32;
+}
+function talkArchivist() {
+  const scenes = DATA.scenes.filter(sc => sc.who === 'Архивариус' && ready(sc));
+  if (scenes.length === 1) return act(scenes[0]);
+  if (scenes.length) return show('Архивариус', 'Что вам показать?', scenes.map(sc => [sc.title, () => act(sc)]));
+  idleDialogue('Архивариус', s.history ? 'Если понадобится старая книга, я оставил её на столе.' : 'Образец подписи у вас. Если найдёте новые документы, приносите.');
+}
+function talkChief() {
+  const scenes = DATA.scenes.filter(sc => sc.who === 'Начальник' && ready(sc));
+  if (scenes.length === 1) return act(scenes[0]);
+  if (scenes.length) return show('Начальник', 'С чего начнём?', scenes.map(sc => [sc.title, () => act(sc)]));
+  idleDialogue('Начальник', dialogueDone('Начальник') ? 'Все документы у вас, детектив.' : s.idea ? 'Жду вашего доклада, детектив.' : 'Давайте послушаем, что скажет Кубик.');
 }
 function inspectSpot() { inspect(true); }
 function inspect(direct = false) {
   if (!s.mode) return mode();
   if (s.end) return protocolScreen();
   if (s.early) return finish(10);
-  const a = DATA.scenes.filter(sc => sc.id !== 'early' && ready(sc)).map(sc => [sc.title, () => act(sc)]);
-  if (room === 8 && s.invite && s.snowgirl && !s.drawing) a.push(['Забрать рисунок', takeDrawing]);
+  const a = DATA.scenes.filter(sc => sc.id !== 'early' && !(room === 5 && sc.who === 'Новый год') && !(room === 6 && sc.who === 'Лис') && sc.id !== 'bird' && sc.id !== 'refusal' && room !== 2 && room !== 3 && room !== 8 && ready(sc)).map(sc => [sc.title, () => act(sc)]);
   if (room === 5 && s.truth) a.unshift(['Предложить решение', finalMenu]);
   if (room === 0 && s.permit) a.push(['В архив', () => enter(9)]);
   if (room === 1 && (s.invite || s.invite2)) a.push(['В башню', () => enter(5)]);
-  if (s.post) a.push(['Совещание', debate]);
+  if (s.post) a.push(['Записать версии', debate]);
   if (room === 0 && s.letter) a.push(['Перечитать письмо', () => show('Письмо', DATA.scenes[0].line)]);
   if (direct === true && a.length === 1 && DATA.scenes.some(ready)) return a[0][1]();
   const mood = [
     s.letter ? 'На столе остался прямоугольник без пыли. Здесь лежал конверт.' : 'Начальник держит конверт за самый уголок.',
-    'Старый год то и дело пересчитывает чемоданы.',
-    'На стене календарь. После 31 декабря оставили ещё одну клетку.',
+    s.caseBag ? 'На площади тихо поскрипывает снег под ногами.' : 'Старый год то и дело пересчитывает чемоданы.',
+    'На колонне висит план снеговиков. Рядом со сценой стоят Геннадий Петрович и секретарь.',
     'Из мешка с поздравлениями торчит уголок делового бланка.',
     'На красной кнопке записка «Особенно детективам».',
     'С каждой минутой цифры на январской странице становятся бледнее.',
-    'У Лиса даже на ценнике есть строчка мелким шрифтом.',
+    s.deal ? 'Договор лежит на зелёном кресле.' : 'Чтобы поговорить с Лисом, нажмите на него.',
     s.post ? 'Голубь вытирает штамп. На крыле осталось синее пятно.' : 'Над лотком висит табличка «Адрес указывать необязательно».',
-    'Пахнет карамелью. На полях книги заказов кто-то рисовал коробки.',
+    s.invite || s.invite2 ? 'Осмотрите прилавок и поговорите с Кондитером.' : 'У витрины стоит Путешественник, справа от ковра – Кондитер. Нажмите на персонажа, чтобы поговорить.',
     'Архивариус подложил под журнал чистый лист. Даже пыль здесь собирают по алфавиту.'
   ][room];
   const choices = () => show(names[room], mood, a.length ? a : [['Карта', mapView]]);
@@ -3977,8 +4211,19 @@ function mode() {
     [['Продолжить текущее', resume, 1], ['Начать заново', modePick, false, 'commit']]);
 }
 function modePick() {
-  show('Толковое бюро · Новое расследование', 'Выберите режим.',
-    [['Класс', () => chooseDifficulty(1)], ['Свободное прохождение', () => chooseDifficulty(2)]]);
+  const nodes = [], options = [];
+  for (const [tag, text] of DATA.book.modes) {
+    if (tag === 'h2') continue;
+    if (tag === 'strong') {
+      const modeId = options.length + 1;
+      options.push([text, () => chooseDifficulty(modeId)]);
+      const row = el('p');
+      row.append(el('strong', text), el('br'));
+      nodes.push(row);
+    } else if (tag === 'ps') nodes.push(el('p', text, 'note'));
+    else nodes.at(-1).append(' ' + text);
+  }
+  show('Выберите режим', nodes, options);
 }
 function chooseDifficulty(m) {
   puzzles.selectLevel(null, level => start(m,level),modePick);
@@ -4060,7 +4305,7 @@ function decorateIcons() {
 }
 // Миниатюры на сетке 24×24. Один рисунок для сцены и рюкзака.
 const props = new Map();
-const propSizes = {parcel:54, gift:52, box:54, history:48, refusal:46, sweet:34, fox:36};
+const propSizes = {parcel:54, gift:52, box:62, history:48, refusal:46, sweet:34, fox:36};
 function prop(id) {
   if (props.has(id)) return props.get(id);
   const tile = document.createElement('canvas');
@@ -4079,22 +4324,17 @@ function prop(id) {
     mark(1,1,w-2,h-3,base); mark(1,1,w-2,1,'#f3d6a3');
     return mark;
   }
-  if (id==='backpack') {
-    const leather='#9b4828', light='#d77a39', shadow='#642e26', brass='#f6bc50';
-    rect(9,1,6,2,edge); rect(8,2,2,4,edge); rect(14,2,2,4,edge);
-    rect(10,2,4,1,light);
-    rect(6,4,12,18,edge); rect(4,6,16,15,edge); rect(2,12,20,8,edge);
-    rect(3,13,18,6,leather); rect(3,13,18,1,brass);
-    rect(5,7,14,13,shadow); rect(6,7,12,12,leather);
-    rect(6,6,12,5,edge); rect(7,5,10,7,edge);
-    rect(6,6,12,4,'#922635'); rect(7,5,10,1,'#cd5440');
-    rect(7,10,10,1,'#691d29'); rect(6,6,1,3,'#e76540');
-    for (const x of [7,15]) {
-      rect(x,6,2,7,shadow); rect(x,6,1,6,light);
-      rect(x-1,9,3,3,brass); rect(x,10,1,1,shadow);
+  if (id==='findings') {
+    sheet(3,2,17,21,0,'#84313a');
+    sheet(5,4,13,17,0,'#fff3cb');
+    rect(8,1,7,5,edge); rect(9,2,5,3,'#eeae47'); rect(10,2,3,1,'#ffe9a1');
+    for (const y of [8,12,16]) {
+      rect(7,y,2,2,teal); rect(10,y,6,1,pen);
     }
-    rect(7,14,10,6,edge); rect(8,15,8,4,light); rect(8,16,8,1,shadow);
-    rect(11,16,2,2,brass); rect(6,20,12,1,shadow);
+    rect(13,13,10,8,edge); rect(14,12,8,10,edge);
+    rect(14,14,8,6,'#226552'); rect(15,13,6,8,'#226552');
+    for (const [x,y] of [[15,16],[16,17],[17,18],[18,17],[19,16],[20,15]])
+      rect(x,y,1,2,'#fff9db');
   } else if (id==='letter') {
     // Сложенная бумага с сургучом. Ступенчатый наклон по плоскости стола.
     const edge='#2c1426';
@@ -4304,13 +4544,53 @@ function prop(id) {
   props.set(id,tile); return tile;
 }
 let lastBag = null;
+function unusedItem(flag) {
+  switch (flag) {
+    case 'parcel': return !!s.post;
+    case 'invite': return !!s.invite2;
+    case 'meet':
+    case 'sweet': return !!(s.invite || s.invite2);
+    case 'box': return !!s.out;
+    default: return false;
+  }
+}
+// В рюкзаке только вещи, которые ещё пригодятся. Флаги улик остаются для блокнота и финалов.
+function inBag(flag) {
+  if (!s[flag]) return false;
+  switch (flag) {
+    case 'sweet': // Фантик остался у Путешественника.
+    case 'meet':  // Встреча записана в блокнот.
+    case 'support': return false; // Зал предоставлен хору.
+    case 'parcel': return !s.post && !s.early;
+    case 'box': return !s.out && s.end !== 9;
+    case 'letter': return !s.hand;
+    case 'post': return !(s.permit && s.bird && s.refusal && s.fox && s.card && s.minutes);
+    case 'permit': return !s.hand || !s.history;
+    case 'hand': return !s.old || !s.snowgirl;
+    case 'invite':
+    case 'invite2': return !s.talk;
+    case 'fox': return !s.deal;
+    case 'card': return !s.proof || !s.party;
+    case 'deal': return !s.proof || !s.terms;
+    case 'order':
+    case 'refusal': return !s.proof;
+    case 'proof': return !s.report;
+    case 'report': return !s.truth;
+    case 'gift': return s.end !== 1;
+    case 'history':
+    case 'minutes': return s.end !== 2;
+    case 'warrant': return s.end !== 4 && s.end !== 6;
+    case 'terms': return s.end !== 8;
+    default: return true;
+  }
+}
 function renderBag() {
   const bar = document.getElementById('bag');
   if (!bar) return;
-  const items = DATA.items.filter(it => s[it.flag] && !(it.flag === 'box' && s.out) && !(it.flag === 'parcel' && s.post));
-  if (s.mode && !s.sweet)
+  const items = DATA.items.filter(it => inBag(it.flag));
+  if (s.mode && !s.sweet && !unusedItem('sweet'))
     items.unshift({flag:'sweet', short:'Карамель', name:'Карамель', desc:'Моя конфета. Можно кого-нибудь угостить.'});
-  if (s.drawing && !s.invite2)
+  if (s.drawing && !s.invite2 && !s.talk)
     items.push({...DATA.items.find(it => it.flag === 'invite2'), desc:'Путешественник нарисовал часовую башню и оставил рисунок у кондитера.'});
   const had = lastBag;
   const fresh = had ? items.filter(it => !had.includes(it.flag)).map(it => it.flag) : [];
@@ -4320,14 +4600,14 @@ function renderBag() {
   const head = el('div', null, 'bag-head');
   const found = DATA.items.filter(i => s[i.flag] || (i.flag === 'invite2' && s.drawing)).length;
   const icon = el('img',null,'bag-icon');
-  icon.src = prop('backpack').toDataURL();
-  icon.alt = 'Рюкзак';
-  head.title = 'Рюкзак · Найдено ' + found + ' из ' + DATA.items.length;
-  head.append(icon, el('span', found + '/' + DATA.items.length, 'bag-count'));
+  icon.src = prop('findings').toDataURL();
+  icon.alt = '';
+  head.title = 'Всего найдено за игру: ' + found + ' из ' + DATA.items.length;
+  head.append(icon, el('span', 'Найдено', 'bag-label'), el('span', found + '/' + DATA.items.length, 'bag-count'));
   bar.append(head);
 
   if (!items.length) {
-    bar.append(el('span', 'Пока пусто. Предметы появятся по ходу дела.', 'bag-empty'));
+    bar.append(el('span', 'Рюкзак пуст. Записи по делу остались в блокноте.', 'bag-empty'));
     return;
   }
   for (const it of items) {
@@ -4335,7 +4615,11 @@ function renderBag() {
     b.type = 'button';
     b.title = it.name;
     b.innerHTML = '<span class="slot-ico">' + "<img alt='' src='" + prop(it.flag).toDataURL() + "'>" + '</span><span class="slot-name">' + it.short + '</span>';
-    b.onclick = () => show(it.name, it.desc, [['Блокнот', book]]);
+    b.onclick = () => {
+      const desc = it.flag === 'box' && !s.sweet && unusedItem('sweet')
+        ? 'Кубик подсказывает из коробки. На фабрике его можно распаковать.' : it.desc;
+      show(it.name, desc, [['Блокнот', book]]);
+    };
     bar.append(b);
   }
 }
@@ -4348,6 +4632,55 @@ let room, x, y, k, l, path = [], after, dir = 1, hint = (() => {
   } catch {}
   return matchMedia('(max-width:520px)').matches;
 })(), held = {}, spots = [];
+// Отдельный спрайт для сцены. Миниатюра рюкзака остаётся в prop().
+let wrappedSprite;
+function wrappedCube() {
+  if (wrappedSprite) return wrappedSprite;
+  const tile = document.createElement('canvas');
+  tile.width = 48; tile.height = 42;
+  const p = tile.getContext('2d');
+  const ink='#240d28', plum='#550f31', red='#b51e37', coral='#fa5044',
+    wine='#83122f', amber='#df740e', gold='#ffbb20', sun='#fff18c', bronze='#8e361b';
+  function rect(x,y,w,h,color) { p.fillStyle=color; p.fillRect(x,y,w,h); }
+  function panel(x,y,w,h,c) {
+    rect(x+2,y,w-4,h,c); rect(x+1,y+1,w-2,h-2,c); rect(x,y+2,w,h-4,c);
+  }
+  // Корпус, тёмная боковая грань и складки бумаги.
+  panel(4,15,40,27,ink); panel(6,17,36,23,plum);
+  rect(6,21,29,17,wine); rect(7,22,26,14,red);
+  rect(7,22,2,13,coral); rect(9,22,23,1,'#e7353d');
+  rect(35,21,1,17,ink); rect(37,22,4,13,wine);
+  rect(36,34,2,3,plum); rect(6,37,29,1,'#a51d35');
+  for (const [x,y] of [[12,27],[28,32],[31,25],[10,34]]) {
+    rect(x-1,y,3,1,'#ff9270'); rect(x,y-1,1,3,'#ff9270'); rect(x,y,1,1,sun);
+  }
+  function ribbon(x,y,w,h) {
+    rect(x,y,w,h,bronze); rect(x+1,y,w-2,h,amber);
+    rect(x+2,y,w-4,h,gold); rect(x+2,y,1,h,sun);
+  }
+  ribbon(16,21,9,18); rect(16,21,9,2,bronze);
+  rect(17,23,7,1,amber); rect(17,37,7,2,amber);
+  // Крышка и кант.
+  panel(1,11,46,11,ink); panel(3,13,42,7,wine);
+  rect(3,14,33,5,'#e82a37'); rect(4,13,32,2,coral);
+  rect(5,13,13,1,'#ffab73'); rect(36,13,1,7,plum);
+  rect(37,13,7,1,red); rect(3,19,33,1,plum);
+  ribbon(15,13,11,7); rect(17,13,6,1,sun);
+  // Две петли банта с бликами и узел.
+  for (const side of [-1,1]) {
+    const bar=(u,y,w,h,c)=>rect(side<0?22-u-w:22+u,y,w,h,c);
+    bar(6,1,8,2,ink); bar(4,2,12,2,ink); bar(2,4,15,8,ink);
+    bar(1,7,15,6,ink); bar(4,4,11,7,bronze);
+    bar(6,3,8,2,gold); bar(9,3,4,1,sun); bar(13,5,2,4,amber);
+    bar(5,5,4,2,amber); bar(7,6,6,4,plum); bar(9,7,4,2,ink);
+    bar(4,8,4,4,amber); bar(6,10,8,2,gold); bar(9,10,4,1,sun);
+    bar(4,12,6,1,bronze);
+  }
+  panel(16,6,12,9,ink); panel(18,7,8,7,bronze);
+  panel(18,7,7,5,gold); rect(19,8,4,2,sun); rect(24,10,2,3,amber);
+  wrappedSprite = tile;
+  return tile;
+}
 function boxed() { return s.box && !s.out && s.end !== 9; }
 
 // Центры фасадов на площади в координатах холста 1600 × 900.
@@ -4358,7 +4691,7 @@ const info = ['Собрание', 'Мастерская', 'Конвейер', '�
 const NPC_PLACEMENT = {
   // В комнате 0 начальник уже нарисован в кресле на фоне; второй спрайт не ставим.
   0: [],
-  1: [['square_oldyear', 31, 50, 1], ['square_traveller', 124, 50, 1]],
+  1: [['square_oldyear', 31, 50, 1]],
   2: [['p08_snowman', 99, 65, 1], ['snow_secretary', 133, 65, 1]],
   3: [['p05_frost', 60, 68, 1], ['p06_snegurochka', 100, 57, 1]],
   4: [['p09_felix', 101, 58, 1]],
@@ -4370,7 +4703,7 @@ const NPC_PLACEMENT = {
 };
 const ITEM_PLACEMENT = {
   letter:[0,122,38], parcel:[0,46,39], post:[7,81.7,37.1], permit:[0,115,39], hand:[9,91,55],
-  card:[3,73.5,44.3], order:[8,53,38.5], invite:[1,72,43], invite2:[8,33.2,28], meet:[8,16.8,43],
+  card:[3,73.5,44.3], order:[8,53,38.5], invite:[1,141,48], invite2:[8,33.2,28], meet:[8,16.8,43],
   sweet:[8,152,48], refusal:[4,134,46.5], plan:[2,37,38], minutes:[2,133,39.5], support:[2,61,51.3],
   fox:[6,76,46.7], deal:[6,7.5,18.4], terms:[6,132,52.2], history:[9,80,51], proof:[0,66.5,34.7],
   report:[0,32,68], warrant:[0,144,69], gift:[8,127,36.8], box:[4,57,46.6],
@@ -4379,7 +4712,7 @@ const ITEM_PLACEMENT = {
 const itemLabels = {
   letter: {labelX:1220},
   parcel: {labelLeft:460, npcLabelY:350},
-  invite: {labelX:720, npcLabelY:480},
+  invite: {labelX:1410, npcLabelY:416},
   deal: {labelX:205, npcLabelY:184},
   sweet: {npcLabelY:439},
   gift: {npcLabelY:319},
@@ -4401,6 +4734,7 @@ function enter(i, from, keepPosition = false) {
   if (room !== undefined && room !== i && !keepPosition) sfxPlay("door");
   stride = 0;
   setSfxMood(SFX_AMBIENT[i] || null); sfxFirst(i, ROOM_FX[i]);
+  if (room !== i) freeClicks = 0;
   room = s.at = i;
   if (!s.seen.includes(i)) s.seen.push(i);
   save(); path = []; after = null; spots = [];
@@ -4417,27 +4751,33 @@ function enter(i, from, keepPosition = false) {
       Object.assign(spots.at(-1), {labelX:facadeX[j], door:j});
       if (j === 7) spots.at(-1).npcLabelY = 618;
     }
-    spot(31/1.6, 45/.9, 4, 7, 31/1.6, 50/.9, 'Старый год', inspectSpot);
+    spot(31/1.6, 45/.9, 4, 7, 31/1.6, 50/.9, 'Старый год', talkOldYear);
     spot(50, 58, 6, 9, 50, 70, 'Ёлка', () => note('Ёлка', '– Адвокат уже едет. До его приезда я обычное дерево.'));
   } else {
     spot(50, 94, 18, 7, 50, 86, i === 9 ? 'В толковое бюро' : 'На площадь', () => enter(i === 9 ? 0 : 1, i));
     spots.at(-1).exit = true;
     if (!i) {
-      spot(83, 34, 10, 14, 65, 64, 'Начальник', inspectSpot);
-      Object.assign(spots.at(-1), {labelX:1375, npcLabelY:410});
-      spot(22, 19, 6, 15, 26, 55, 'Архив', () => enter(9));
-      spots.at(-1).door = 9;
-      for (const [a, b, u, v, t, m] of [[8, 32, 7, 59, 'Камин', 'Среди углей целая записка. «Не сжигать».'], [32, 34, 32, 51, 'Ёлочка', 'Гирлянда распутана наполовину. Вторая половина ведёт в архив.'], [81, 17, 79, 63, 'Доска', 'Красная нить ведёт от корзины мандаринов к портрету Кубика.']])
-      {
-        spot(a, b, 6, 8, u, v, t, () => note(t, m));
-        if (t === 'Ёлочка') spots.at(-1).npcLabelY = 220;
-        if (t === 'Камин') spots.at(-1).npcLabelY = 92;
+      // Границы на фоне бюро в координатах 160 × 90. Одна подпись на все части объекта.
+      function bureauSpot(t, u, v, f, areas, npcLabelY) {
+        const [left,top,right,bottom] = areas[0];
+        spots.push({t,u,v,f,areas,a:(left+right)/2,b:(top+bottom)/2,npcLabelY});
       }
+      Object.assign(spots.at(-1), {a:80,b:84,w:17,h:6});
+      bureauSpot('Начальник',133,56,talkChief,[[110,35,151,42],[111,42,149,51],[126,24,142,35],[113,28,121,35],[143,31,149,35]],410);
+      bureauSpot('Архив',35,50,() => enter(9),[[29,6,44,36]]);
+      spots.at(-1).door = 9;
+      const decor = (t,u,v,areas,label,m) => bureauSpot(t,u,v,() => note(t,m),areas,label);
+      decor('Камин',12,46,[[0,19,22,30],[0,30,19,42],[5,0,16,19]],92,'Среди углей целая записка. «Не сжигать».');
+      decor('Ёлочка',52,43,[[45,27,57,36],[48,21,54,27],[49,36,55,41]],220,'Гирлянда распутана наполовину. Вторая половина ведёт в архив.');
+      decor('Доска',126,56,[[111,7,148,27]],100,'Красная нить ведёт от корзины мандаринов к портрету Кубика.');
      } else if (i === 6) {
       const [,u,v] = NPC_PLACEMENT[i][0];
-      spots.push({a:u,b:v-9,w:6,h:11,u,v:v+5,t:info[i-2],f:inspectSpot,foxLabel:true});
-    } else if (i === 2 || i === 3 || i === 4 || i === 5 || i === 7 || i === 8 || i === 9) {
-      if (i === 5) spots.push({a:80,b:27,w:16,h:16,u:80,v:67,t:info[3],f:inspectSpot,clock:true});
+      spots.push({a:u,b:v-7.7,feet:v,u,v:v+5,t:'Лис',f:talkFox,foxLabel:true,sprite:'p07_fox',mirrored:true});
+    } else if (i === 9) {
+      const [,u,v] = NPC_PLACEMENT[i][0];
+      spots.push({a:u,b:v-7.7,w:6,h:8.7,u,v:v+3,t:'Архивариус',f:talkArchivist,npcLabelY:(v-15.4)*10-38});
+    } else if (i === 2 || i === 3 || i === 4 || i === 5 || i === 7 || i === 8) {
+      if (i === 5) spots.push({a:80,b:27,w:16,h:16,u:80,v:67,t:info[3],f:inspectClock,clock:true});
       for (const [key,u,v,size] of NPC_PLACEMENT[i]) {
         if (key === 'square_traveller' && (s.invite || s.invite2)) continue;
         const height = 15.4 * size;
@@ -4446,34 +4786,77 @@ function enter(i, from, keepPosition = false) {
           p09_felix:'Феликс',p13_pigeon:'Почтовый голубь',p15_courier:'Курьер',
           p14_confectioner:'Кондитер',square_traveller:'Путешественник'}[key];
         spots.push({a:u,b:v-height/2,w:6,h:height/2+1,u:i===5?u-11:u,v:i===5?v:v+5,t,
-          f:key==='p13_pigeon' ? () => { sfxPlay('coo'); inspectSpot(); } : inspectSpot,
+          f:key==='p15_courier' ? talkCourier : key==='p13_pigeon' ? talkPigeon : inspectSpot,
           npcLabelY:(v-height)*10-38});
+        if (i === 2) Object.assign(spots.at(-1), {sprite:key,feet:v,f:() => talkSnowman(t)});
+        if (i === 3) Object.assign(spots.at(-1), {sprite:key,feet:v,f:key==='p05_frost' ? talkFrost : talkSnowgirl});
+        if (i === 5) Object.assign(spots.at(-1), {sprite:key,feet:v,f:talkNewYear});
+        if (i === 4) Object.assign(spots.at(-1), {sprite:key,feet:v,mirrored:true,f:talkFelix});
+        if (i === 8) Object.assign(spots.at(-1), {sprite:key,feet:v,mirrored:true,f:() => talkCandy(t)});
+        if (i === 7) Object.assign(spots.at(-1), {sprite:key,feet:v,mirrored:key==='p15_courier'});
       }
     } else spot(50, 32, 47, 26, 50, 67, info[i - 2], inspectSpot);
   }
   for (const it of DATA.items) {
     const place = ITEM_PLACEMENT[it.flag];
-    if (!place || place[0] !== i || (s[it.flag] && !['proof','report'].includes(it.flag))) continue;
-    if (i === 0 && it.flag !== 'report' && itemGone(it.flag)) continue;
-    if (['meet','sweet'].includes(it.flag) && (s.invite || s.invite2)) continue;
+    if (!place || place[0] !== i || (s[it.flag] && !['proof','report','history'].includes(it.flag))) continue;
+    // Скрытые улики могут стать доступны без повторного входа в бюро.
+    if (unusedItem(it.flag)) continue;
     if (it.flag === 'invite2' && s.invite && (!s.snowgirl || s.drawing)) continue;
     const [, iu, iv] = place;
     spots.push({...itemLabels[it.flag],
       a:iu,b:iv,w:it.flag==="history"?7:i===2?3.9:i===8?4:4.5,h:it.flag==="hand"?3:5,u:iu,v:iv,t:it.short,item:it,
       f:() => {
-        if (it.flag === 'invite2' && s.invite && s.snowgirl && !s.drawing) return takeDrawing();
+        if (i === 2) return inspectSnowItem(it);
+        if (i === 3) return show(it.name, s.post ?
+          'На конверте знакомый номер заявки. Спросите о нём Деда Мороза.' :
+          'На конверте виден почтовый штемпель. Сверьте его с квитанцией на почте.', [['Закрыть', () => {}]]);
+        if (i === 4) return inspectFactory(it);
+        if (i === 8) return inspectCandy(it);
+        if (i === 6 && it.flag !== 'terms') {
+          const text = it.flag === 'fox' ? it.desc : 'В журнале есть запись о заявке № 314. Расспросите Лиса.';
+          return show(it.name,text,[['Закрыть', () => {}]]);
+        }
         const sc = DATA.scenes.find(q => q.id === it.flag && q.room === room);
         if (sc && ready(sc)) return act(sc);
         if (it.flag === 'proof' && s.proof) return show(it.name,it.desc,[['Протокол',showProtocol]]);
         if (it.flag === 'report' && s.report) return showProtocol();
         if (it.flag === 'proof' && ok('talk refusal') && (s.card || s.order || s.deal)) return compare();
         if (it.flag === 'report' && s.proof) return protocolDraft();
+        if (i === 7) return show(it.name,'Сначала получите письмо в Бюро.',[['Закрыть', () => {}]]);
+        if (i === 6) return show(it.name,'Сначала обсудите условия сделки с Лисом.',[['Закрыть', () => {}]]);
+        if (i === 9) return show(it.name, s[it.flag] ? it.desc : 'Архивариус: «Сначала выясните, почему отклонили заявку. Тогда я смогу найти нужную запись».', [['Закрыть', () => {}]]);
+        if (i === 0) return show(it.name, it.flag === 'parcel' ? (s.letter ? 'Сначала выслушайте Кубика.' : 'Сначала получите письмо у Начальника.') : 'Пока рано использовать этот предмет.', [['Закрыть', () => {}]]);
         inspect();
       }});
+    if (i === 2) Object.assign(spots.at(-1), it.flag === 'support' ? {w:2.7,h:2.1} : {w:3,h:3});
+    if (i === 3) Object.assign(spots.at(-1), {w:2.75,h:1.65});
+    if (i === 4) {
+      const radius = propSizes[it.flag]/20;
+      Object.assign(spots.at(-1), {w:radius+.6,h:radius*(it.flag==='refusal' ? .6 : 1)+.6});
+    }
+    if (i === 8) {
+      const radius = (propSizes[it.flag] || 42)/20;
+      Object.assign(spots.at(-1), {w:radius+.65,h:radius*candyPropRatio(it.flag)+.65});
+    }
+    if (i === 7) Object.assign(spots.at(-1), {w:2.8,h:1.7});
+    if (i === 6) {
+      const radius = (propSizes[it.flag] || 42)/20;
+      Object.assign(spots.at(-1), {w:radius+.6,h:radius*(it.flag === 'terms' ? .52 : 1)+.6});
+    }
+    if (i === 9) {
+      const book = it.flag === 'history';
+      Object.assign(spots.at(-1), {w:book?7.5:2.8,h:book?4:2.5,v:70});
+    }
+    if (i === 0) {
+      if (it.flag === 'permit') spots.at(-1).v = 56;
+      const radius = (propSizes[it.flag] || 42) / 20 + .65;
+      Object.assign(spots.at(-1), {w:radius,h:it.flag === 'proof' ? 2.1 : radius});
+    }
   }
   [x,y] = floorPoint(x,y);
   if (!keepPosition) { k = x + 9; l = y; }
-  if (i === 7) spots.push({a:131,b:47,w:10,h:6,u:131,v:64,t:'Лоток волшебной почты',npcLabelY:548,f:() => {
+  if (i === 7) spots.push({a:131,b:47,w:10,h:5.4,u:131,v:55,mailTray:true,t:'Лоток волшебной почты',npcLabelY:548,f:() => {
     const sc = DATA.scenes.find(q => q.id === 'early');
     if (ready(sc)) return act(sc);
     show('Волшебная почта', s.post ? 'Приём посылок по этому делу закрыт.' : 'На табличке мелким шрифтом: «Только коробки. Вместо адреса достаточно имени».');
@@ -4483,6 +4866,9 @@ function enter(i, from, keepPosition = false) {
   group.replaceChildren();
   for (const o of [...spots, {t:'Кубик', cube:true}]) {
     const btn = document.createElement('button');
+    if ((i === 2 || i === 3 || i === 4 || i === 5 || i === 7 || i === 8) && o.sprite) {
+      btn.disabled = true;
+    } else if (o.f === talkArchivist || o.foxLabel) btn.tabIndex = -1;
     btn.textContent = o.t;
     btn.style.setProperty('--x', (o.a ?? k) / 1.6 + '%');
     btn.style.setProperty('--y', (o.b ?? l) / .9 + '%');
@@ -4500,8 +4886,11 @@ function enter(i, from, keepPosition = false) {
 }
 
 function itemGone(flag) {
+  if (unusedItem(flag)) return true;
+  if (room === 9 && flag === 'history') return false;
   // Обновляем видимость и после действий без повторного входа в бюро.
   if (!adminPreview) {
+    if (flag === 'invite' && !s.old) return true;
     if (flag === 'permit' && !s.post) return true;
     if (flag === 'proof' && !s.proof && !(s.talk && s.refusal && (s.card || s.order || s.deal))) return true;
     if (flag === 'report' && !s.proof && !s.report) return true;
@@ -4510,8 +4899,11 @@ function itemGone(flag) {
   return (flag === 'invite2' && s.drawing) || (!!s[flag] && !['proof','report'].includes(flag));
 }
 function syncSceneActions() {
-  for (const o of spots) if (o.button && o.item)
-    o.button.hidden = itemGone(o.item.flag);
+  for (const o of spots) {
+    if (!o.button) continue;
+    if (o.item) o.button.hidden = itemGone(o.item.flag);
+    if (o.mailTray) o.button.textContent = o.t = s.post ? 'Лоток · приём закрыт' : 'Лоток волшебной почты';
+  }
 }
 function cubeReady() { return room === 0 && s.letter && !s.idea && !s.early && !s.end; }
 function talkCube() {
@@ -4608,26 +5000,58 @@ function go(u, v, f) {
   after = f;
 }
 function spotAt(a, b) {
+  if (room === 2 || room === 3 || room === 4 || room === 5 || room === 6 || room === 7 || room === 8) {
+    const npc = spots.find(o => o.sprite && onNpc(o,a,b));
+    if (npc) return npc;
+  }
+  if (room !== 5 && room !== 7) {
+    if (room === 9 && Math.abs(a-80)<=7 && Math.abs(b-69)<=2.6)
+      return spots.find(o => o.item?.flag === 'history');
+    const item = spots.find(o => o.item && !itemGone(o.item.flag) && Math.abs(a-o.a) <= o.w && Math.abs(b-o.b) <= o.h);
+    if (item) return item;
+  }
   if (hint) {
     const label = spots.find(o => {
       const r = o.labelBox;
       return r && !o.button.hidden && a*10 >= r.left && a*10 <= r.left+r.w && b*10 >= r.top && b*10 <= r.top+r.h;
     });
-    if (label) return label;
+    if (label && !label.sprite && label.f !== talkArchivist) return label;
   }
-  return [...spots].reverse().find(o => (!o.item || !itemGone(o.item.flag)) && Math.abs(a - o.a) < o.w && Math.abs(b - o.b) < o.h); }
+  if (room === 5) return spots.find(o => o.clock ? onClock(a,b) : o.exit && Math.abs(a-o.a)<o.w && Math.abs(b-o.b)<o.h);
+  if (room === 0) return spots.find(o => o.areas
+    ? o.areas.some(([left,top,right,bottom]) => a>=left && a<=right && b>=top && b<=bottom)
+    : o.exit && Math.abs(a-o.a)<=o.w && Math.abs(b-o.b)<=o.h);
+  return [...spots].reverse().find(o => !o.sprite && (!o.item || !itemGone(o.item.flag)) && Math.abs(a - o.a) < o.w && Math.abs(b - o.b) < o.h); }
 function pos(e) { const r = sceneRect(); return [(e.clientX - r.left) * 160 / r.width, (e.clientY - r.top) * 90 / r.height]; }
 
 c.onpointermove = e => c.style.cursor = spotAt(...pos(e)) ? 'pointer' : 'crosshair';
+let freeClicks = 0;
+function walkFree(a,b) {
+  if (room === 1) return go(a,b);
+  freeClicks = (freeClicks + 1) % 3;
+  return go(a,b,freeClicks === 0 ? () => inspect() : undefined);
+}
 c.onclick = e => {
   if (!s.mode) return mode();
   if (s.end) return protocolScreen();
   if (s.early) return finish(10);
   const [a, b] = pos(e), o = spotAt(a, b);
   if (a < 0 || a > 160 || b < 0 || b > 90) return;
+  if (room === 1 && o?.item?.flag === 'invite') {
+    path = []; after = null; queuedWalk = null;
+    return go(o.u,o.v,o.f);
+  }
+  if (room === 0) {
+    path = []; after = null; queuedWalk = null;
+    if (o?.item) return go(o.u,o.v,o.f);
+    if (Math.hypot(a-k,b-l+6)<4) return talkCube();
+    if (o) return go(o.u,o.v,o.f);
+    return walkFree(a,b);
+  }
+  if (room === 9 || room === 2 || room === 3 || room === 4 || room === 5 || room === 6 || room === 7 || room === 8) { path = []; after = null; queuedWalk = null; }
   if (Math.hypot(a - k, b - l + 6) < 4) talkCube();
   else if (o) go(o.u, o.v, o.f);
-  else go(a, b);
+  else walkFree(a,b);
 };
 function nearbyDoor() {
   return spots.find(o => {
@@ -4675,11 +5099,42 @@ onkeydown = e => {
   if ((e.code === 'KeyE' || (e.key === 'Enter' && !e.target.closest?.('button,a,input,summary'))) && !e.repeat) {
     e.preventDefault();
     if (document.activeElement?.parentElement?.id === 'scene-actions') return document.activeElement.click();
+    if (room === 1) {
+      const envelope = spots.find(o => o.item?.flag === 'invite' && !itemGone('invite'));
+      if (envelope && Math.hypot(x-envelope.u,y-envelope.v) <= 7) {
+        path = []; after = null; queuedWalk = null;
+        return envelope.f();
+      }
+    }
+    if (room === 9) {
+      path = []; after = null; queuedWalk = null;
+      const distance = o => Math.hypot(x-o.u,y-o.v);
+      const near = spots.filter(o => o.item && !o.button.hidden && distance(o)<=8)
+        .sort((a,b) => distance(a)-distance(b))[0];
+      if (near) return near.f();
+      const door = nearbyDoor();
+      if (door) return door.f();
+      return inspect();
+    }
+    if (room === 0) {
+      path = []; after = null; queuedWalk = null;
+      const distance = o => Math.hypot(x-o.u,y-o.v);
+      const near = spots.filter(o => !o.exit && (!o.item || !itemGone(o.item.flag)) && distance(o)<=8)
+        .sort((a,b) => distance(a)-distance(b));
+      const item = near.find(o => o.item);
+      if (item) return item.f();
+      const door = nearbyDoor();
+      if (door) return door.f();
+      if (cubeReady() && Math.hypot(x-k,y-l)<12) return talkCube();
+      if (near.length) return near[0].f();
+      if (x>=109 && x<=151 && y<=61) return talkChief();
+      return inspect();
+    }
     const door = nearbyDoor();
     if (door) return door.f();
     if (cubeReady() && Math.hypot(x-k, y-l) < 12) return talkCube();
     const distance = o => Math.hypot(x-o.u, y-o.v);
-    const near = spots.filter(o => !o.button.hidden && !o.exit && o.door == null && distance(o) < 12);
+    const near = spots.filter(o => !o.sprite && !o.button.hidden && !o.exit && o.door == null && distance(o) < (room === 2 || room === 5 ? 8 : 12));
     near.sort((a,b) => distance(a)-distance(b))[0]?.f();
   }
 };
@@ -4813,7 +5268,10 @@ function draw(t) {
     a.fillStyle = '#21163166'; a.beginPath(); a.ellipse(0, 0, bot ? 29 : 42, 9, 0, 0, 7); a.fill();
     if (bot && boxed()) {
       a.imageSmoothingEnabled = false;
-      a.drawImage(prop('box'), 3, 4, 18, 16, -36, -64, 72, 64);
+      a.translate(0, RM ? 0 : Math.round(5 * Math.sin(t / 300)));
+      // Нижняя часть штатной платформы Кубика, без рук и корпуса.
+      a.drawImage(art[2], 1036, 682, 310, 220, -31, -49, 62, 44);
+      a.drawImage(wrappedCube(), -48, -118, 96, 84);
     } else if (bot) a.drawImage(art[2], 930, 315, 553, 610, -42, -110 + 6 * Math.sin(t / 300), 84, 93);
     else a.drawImage(art[2], 0, 10, 850, 980, -65, -154 * (1 + (moving ? 0 : BuroFX.breath(t, 3, RM))) - (moving && !RM ? Math.abs(Math.sin(t / 85)) * 8 : 0), 130, 154 * (1 + (moving ? 0 : BuroFX.breath(t, 3, RM))));
     a.restore();
@@ -4835,6 +5293,10 @@ function draw(t) {
       a.scale(-1, 1);
     }
     const br = BuroFX.breath(t, u, RM);
+    if (room === 2 || room === 3 || room === 4 || room === 5 || room === 6 || room === 7 || room === 8) {
+      const npc = spots.find(o => o.sprite === key);
+      if (npc) npc.breath = br;
+    }
     a.save(); a.translate(u * 10, v * 10); a.scale(1 - br * .5, 1 + br); a.translate(-u * 10, -v * 10);
     a.drawImage(im, 0, top, im.naturalWidth, bottom-top, u * 10 - w / 2, v * 10 - h, w, h);
     a.restore();
@@ -4855,7 +5317,7 @@ function draw(t) {
     a.imageSmoothingEnabled = false;
     a.shadowColor = '#211631dd'; a.shadowBlur = 5 * scale; a.shadowOffsetY = (room === 2 ? 1 : 3) * scale;
     const propHeight = room === 9 ? size * .45 : room === 2 ? size * (it.flag === 'support' ? .72 : 1) :
-      it.flag === 'post' ? size * .46 : it.flag === 'terms' ? size * .52 : it.flag === 'proof' ? size * .68 : room === 3 && it.flag === 'card' ? size * .48 : room === 4 && it.flag === 'refusal' ? size * .6 : room === 8 && it.flag !== 'gift' && it.flag !== 'invite2' ? size * (it.flag === 'sweet' ? .75 : .42) : size;
+      it.flag === 'post' ? size * .46 : it.flag === 'terms' ? size * .52 : it.flag === 'proof' ? size * .68 : room === 3 && it.flag === 'card' ? size * .48 : room === 4 && it.flag === 'refusal' ? size * .6 : room === 8 ? size * candyPropRatio(it.flag) : size;
     const poster = it.flag === 'plan' || it.flag === 'minutes';
     if (poster) {
       a.fillStyle = '#482a21';
@@ -4881,7 +5343,7 @@ function draw(t) {
 
   a.font = '700 ' + labelPx + 'px Handjet, "Courier New", monospace'; a.textAlign = 'center';
   if (hint) {
-    const labels = g && !s.invite && !s.invite2 ? [...spots, {a:124,b:45,t:"Путешественник",nameOnly:true}] : spots;
+    const labels = spots;
     const occupied = [], pad = labelPx * 1.4;
     for (const o of labels) {
       if (o.item && itemGone(o.item.flag)) continue;
@@ -4928,24 +5390,63 @@ function draw(t) {
 // Головоломки дела 31/12. Состояние каждого уровня хранится отдельно.
 const puzzles = (() => {
 const MAPS=[
- ["..M..P","....#.","M.....","...X..","M..#..","S....."],
- [".....P",".M#X..","MX##.X","..>..M","X.....","S....."],
- ["X......XP","#...X.^..",".X>.....#",">.#...#..","^...X.X.#","#X..#X.M.","....#X.#.","###..v.Mv","S.M.X...."]];
+  [
+    [["..M..P", "....#.", "M.....", "...X..", "M..#..", "S....."], "↑↑↑↑↑ →→→→→"],
+    [["M....P", "M.M...", "#.....", "......", "...#.X", "S....."], "↑↑→↑ ↑←↑→ →↓→↑ →→"],
+    [[".MM..P", "#....M", ".#....", "......", "......", "S...X."], "↑↑→→ ↑↑←↑ →→→↓ →↑"],
+    [["..M..P", "....#.", "......", "...M..", "M...X.", "S..#.."], "↑↑↑↑ ↑→→→ ↓↓↓→ ↑→↑↑"],
+    [["#.M..P", "......", "..M.#.", "......", "...M..", "S...X."], "↑↑↑→ →↓↓→ ↑↑↑← ↑→→→"]
+  ],
+  [
+    [[".....P", ".M#X..", "MX##.X", "..>..M", "X.....", "S....."], "→→→→ ↑→↑ ←←↓ ←←↑← ↑↑→↑ →→→→"],
+    [["#.X..P", ".MX.X#", "....X.", ".....M", "M>..#.", "S....."], "↑↑↑↑ →↓→↓ ↓→↓→ →↑↑← ←↑↑↑ →→"],
+    [[".#..#P", ".X...M", "...X.#", "...M>.", "..M.X.", "SX...."], "↑↑↑→ ↓↓→→ ↑←↑↑ ↑→↓→ →↑"],
+    [[".X..XP", "...X..", "#.#..X", "#M....", "M.....", "S>...M"], "↑→↑→ →↓→↓ →↑↑← ↑↑→↑"],
+    [["#.XX.P", ".#....", ".X...X", ".....M", ".M.#..", "SM>..."], "↑↑→→ ↓←↓→ →↑→↑ ←↑↑↑ →"]
+  ],
+  [
+    [["X......XP", "#...X.^..", ".X>.....#", ">.#...#..", "^...X.X.#", "#X..#X.M.", "....#X.#.", "###..v.Mv", "S.M.X...."], "→→→↑ →→→→ ↑←↑↑ →↑↑↑↑ →↑"],
+    [[">...#.#.P", "##.Xv^.X.", ".#XX..X..", "#X#..#..X", "....^..X.", "#....MX#.", "...#.M>.#", ".......v.", "S....MX.."], "↑↑→↑ ↑→→↓ →↓↓↓ →↑↑↑ ↑→↑→ ↑→↑↑"],
+    [["..vX#.X.P", "#...X>...", "...^#X...", ".X#.#.X..", "..M.#.#..", "X#^M.v...", "X..XX....", ">....##..", "S#...#..M"], "↑↑→↑ →↓→→ →↑→↓ ↓↓→↑ ↑↑↑↑ ↑↑↑"],
+    [[".#.#....P", "X..#.>...", "X.v#>....", "...##M#..", "...X...M.", "XX...X...", "..##XX^.#", "...v.X..#", "SX..M.^#."], "↑↑→↓ →→→→ →↑↑← ↑↑↑↑ →↓↓↓ ↓→↑↑ ↑↑"],
+    [["#...X.X#P", ".X..vX...", "M....v...", "...M..#^.", ".#.X..>.^", "#X#...XXX", ".X#.>.#.#", ".....M...", "S..#.##.."], "↑→→→ →→↑↑ ←↑↑← ←←←↑ →→↑↑ →↓→→ ↓→↑↑ →↑"]
+  ]
+];
 const WIND={'>':[0,1],'<':[0,-1],'^':[-1,0],'v':[1,0]};
 const AP=[
  {names:['Левый ящик','Средний ящик','Правый ящик'],notes:['Документ у меня.','Документ у меня.','Документ в левом ящике.'],ans:2,
-  story:'Архивариус: «Сегодня помощники решили пошутить, и все записки врут.»',rule:'Все записки врут. Откройте ящик с документом.',win:'Записки врут, значит документа нет ни слева, ни посередине. Он справа.'},
+  story:'Архивариус: «Сегодня помощники решили пошутить, и все записки врут.»',rule:'Все три записки ложные.',win:'Записки врут, значит документа нет ни слева, ни посередине. Он справа.'},
  {names:['Левый ящик','Средний ящик','Правый ящик'],notes:['Документ в среднем ящике.','Документа в левом ящике нет.','Документа в среднем ящике нет.'],ans:0,
-  story:'Архивариус: «Записки оставляли три моих помощника. Один из них всегда говорит правду. К сожалению, я забыл, который.»',rule:'Из трёх записок только одна говорит правду. Пометки помогут проверить версию. Откройте нужный ящик.',win:'Левая записка ложна, средняя ложна, верна только правая.'},
+  story:'Архивариус: «Записки оставляли три моих помощника. Один из них всегда говорит правду. К сожалению, я забыл, который.»',rule:'Из трёх записок одна верна, а две ложны.',win:'Левая записка ложна, средняя ложна, верна только правая.'},
  {names:['Ящик №1','Ящик №2','Ящик №3','Ящик №4','Ящик №5','Ящик №6','Ящик №7'],notes:['Номер нужного ящика нечётный.','Из записок №3 и №7 верна ровно одна.','Записки №2 и №5 либо обе верны, либо обе ложны.','Записка №7 верна.','Документ в ящике №3 или №4.','Документ не в ящике №1.','Записка №5 ложна.'],ans:2,
-  story:'Архивариус: «Эти семь записок писали по очереди. Некоторые ссылаются друг на друга, и я уже сам запутался.»',rule:'Верны ровно три записки. Откройте ящик с документом.',win:'Верны ровно записки №1, №5 и №6, остальные четыре ложны. Другого расположения документа с тремя верными записками не существует.'}];
+  story:'Архивариус: «Эти семь записок писали по очереди. Некоторые ссылаются друг на друга, и я уже сам запутался.»',rule:'Из семи записок ровно три верны, а четыре ложны. Некоторые записки говорят о других записках.',win:'Верны ровно записки №1, №5 и №6, остальные четыре ложны. Другого расположения документа с тремя верными записками не существует.'}];
+const archiveVariants=[[{"tip": "Если документ в левом ящике, число верных записок будет равно 2."},
+  {"notes": ["Документ в среднем ящике.", "Документ в правом ящике.", "Документ в среднем ящике."], "ans": 0, "tip": "Если документ в среднем ящике, число верных записок будет равно 2.", "win": "Только в этом случае все три записки ложны."},
+  {"notes": ["Документ в правом ящике.", "Документ в левом ящике.", "Документ в левом ящике."], "ans": 1, "tip": "Если документ в правом ящике, число верных записок будет равно 1.", "win": "Только в этом случае все три записки ложны."},
+  {"notes": ["Документ в среднем ящике.", "Документ в левом ящике.", "Документ в среднем ящике."], "ans": 2, "tip": "Если документ в левом ящике, число верных записок будет равно 1.", "win": "Только в этом случае все три записки ложны."},
+  {"notes": ["Документ в правом ящике.", "Документ в правом ящике.", "Документ в среднем ящике."], "ans": 0, "tip": "Если документ в среднем ящике, число верных записок будет равно 1.", "win": "Только в этом случае все три записки ложны."}], [{"tip": "Если документ в среднем ящике, число верных записок будет равно 2."},
+  {"notes": ["Документа нет в среднем ящике.", "Документа нет в среднем ящике.", "Документ в среднем ящике."], "ans": 1, "tip": "Если документ в правом ящике, число верных записок будет равно 2.", "win": "Верна только записка на правом ящике."},
+  {"notes": ["Документ в левом ящике.", "Документа нет в левом ящике.", "Документа нет в правом ящике."], "ans": 2, "tip": "Если документ в левом ящике, число верных записок будет равно 2.", "win": "Верна только записка на среднем ящике."},
+  {"notes": ["Документа нет в левом ящике.", "Документ в правом ящике.", "Документа нет в правом ящике."], "ans": 0, "tip": "Если документ в среднем ящике, число верных записок будет равно 2.", "win": "Верна только записка на правом ящике."},
+  {"notes": ["Документ в правом ящике.", "Документа нет в правом ящике.", "Документа нет в среднем ящике."], "ans": 1, "tip": "Если документ в правом ящике, число верных записок будет равно 2.", "win": "Верна только записка на среднем ящике."}], [{"tip": "Сравните записки №5 и №7. Что это говорит о записке №4?"},
+  {"notes": ["Номер нужного ящика чётный.", "Номер нужного ящика меньше 3.", "Документ в ящике №2 или №4.", "Документа нет ни в ящике №3, ни в ящике №7.", "Из записок №3 и №2 верна ровно одна.", "Записки №4 и №5 либо обе верны, либо обе ложны.", "Хотя бы одна из записок №4 и №6 верна."], "ans": 5, "win": "Верны только записки №1, №4, №7.", "tip": "Проверьте вариант, где верны только записки №1, №4, №7."},
+  {"notes": ["Номер нужного ящика чётный.", "Номер нужного ящика меньше 5.", "Документ в ящике №2 или №5.", "Документа нет ни в ящике №1, ни в ящике №7.", "Из записок №1 и №4 верна ровно одна.", "Записки №3 и №5 либо обе верны, либо обе ложны.", "Хотя бы одна из записок №5 и №6 верна."], "ans": 0, "win": "Верны только записки №2, №6, №7.", "tip": "Проверьте вариант, где верны только записки №2, №6, №7."},
+  {"notes": ["Номер нужного ящика чётный.", "Номер нужного ящика меньше 4.", "Документ в ящике №3 или №7.", "Документа нет ни в ящике №4, ни в ящике №6.", "Из записок №3 и №2 верна ровно одна.", "Записки №1 и №5 либо обе верны, либо обе ложны.", "Хотя бы одна из записок №4 и №5 верна."], "ans": 4, "win": "Верны только записки №4, №6, №7.", "tip": "Проверьте вариант, где верны только записки №4, №6, №7."},
+  {"notes": ["Номер нужного ящика чётный.", "Номер нужного ящика меньше 2.", "Документ в ящике №2 или №4.", "Документа нет ни в ящике №4, ни в ящике №5.", "Из записок №1 и №4 верна ровно одна.", "Записки №3 и №2 либо обе верны, либо обе ложны.", "Хотя бы одна из записок №6 и №5 верна."], "ans": 1, "win": "Верны только записки №1, №3, №4.", "tip": "Проверьте вариант, где верны только записки №1, №3, №4."}]];
 const JOKES=['Заявление на перенос понедельника.','Справка об отсутствии справки.','Протокол заседания, которое не состоялось.'];
 const ORD=[
- {t:'Заказ № 1. Упаковать пустоту',a:['Закрыть пустую коробку','Положить в коробку наклейку','Выбросить коробку','Нажать кнопку автомата'],s:[0],h:'Пустоту нужно упаковать как есть.'},
- {t:'Заказ № 2. Упаковать коробку с пустотой',a:['Закрыть первую коробку','Положить первую коробку во вторую','Закрыть вторую коробку','Заклеить коробку изнутри'],s:[1,2],alt:[[0,1,2]],h:'Одна коробка должна оказаться внутри другой, и обе должны быть закрыты.'},
- {t:'Заказ № 3. Упаковать воздух, не открывая ни одной коробки',a:['Открыть коробку и зачерпнуть воздух','Надуть воздушный шарик','Завязать шарик','Закрыть шарик ножницами'],s:[1,2],h:'Воздух нужно удержать чем-то, что можно завязать.'},
- {t:'Заказ № 4. Упаковать всё, что лежит на столе',a:['Класть вещи в коробку на столе','Поставить коробку на пол','Переложить в неё всё со стола','Нажать кнопку автомата'],s:[1,2],h:'Последняя коробка сама стоит на столе. Значит, она тоже «лежит на столе».'}
+ {t:'Упаковать пустоту. На столе открытая пустая коробка.',a:['Закрыть коробку','Положить внутрь открытку','Сложить коробку пополам','Набить коробку стружкой'],s:[0],h:'Коробка должна остаться пустой.',win:'Коробка закрыта. Внутри ничего нет.'},
+ {t:'Упаковать маленькую коробку в большую. Маленькая уже закрыта, большая открыта.',a:['Открыть маленькую коробку','Положить маленькую коробку в большую','Закрыть большую коробку','Снять дно большой коробки'],s:[1,2],h:'Маленькую коробку не открывайте. Обе коробки должны быть закрыты.',win:'Маленькая коробка внутри большой. Обе закрыты.'},
+ {t:'Упаковать воздух без коробки. Под рукой только пустой воздушный шарик.',a:['Наполнить шарик водой','Надуть шарик','Завязать горлышко','Выпустить воздух'],s:[1,2],h:'Если завязать горлышко слишком рано, воздух не попадёт внутрь.',win:'Шарик надут и крепко завязан.'},
+ {t:'Упаковать книгу в коробку с крышкой. Коробка пока лежит на столе в разобранном виде.',a:['Разобрать коробку','Собрать коробку','Положить книгу внутрь','Закрыть крышку'],s:[1,2,3],h:'Сначала у коробки должны появиться дно и стенки.',win:'Книга внутри, крышка закрыта.'},
+ {t:'Упаковать тишину. В открытой коробке лежит звонкий колокольчик.',a:['Вынуть колокольчик','Закрыть коробку','Встряхнуть коробку','Добавить бубенец'],s:[0,1],h:'Посылка должна молчать, даже если её тряхнут.',win:'Колокольчик остался снаружи. В закрытой коробке тихо.'},
+ {t:'Положить в посылку снеговику белый снежок, который не растает в тепле.',a:['Положить шарик из ваты','Положить снежок из сугроба','Положить ледяной шарик','Положить красный помпон'],s:[0],h:'Что похоже на снег, но не тает?',win:'Ватный снежок доедет даже до Тулы.'},
+ {t:'Спрятать подарок в прозрачной коробке. Снаружи никто не должен увидеть, что внутри.',a:['Завернуть подарок в плотную бумагу','Положить подарок в коробку','Завернуть подарок в прозрачную плёнку','Снять обёртку'],s:[0,1],h:'Заверните сам подарок, пока он ещё снаружи.',win:'Коробка прозрачная, а сюрприз остался тайной.'},
+ {t:'Уместить письмо в конверт вдвое короче листа. Сохранить весь текст.',a:['Сложить лист пополам','Вложить письмо в конверт','Отрезать нижнюю половину листа','Вложить чистый лист'],s:[0,1],h:'Лист можно сделать короче без ножниц.',win:'Письмо в конверте. Ни строчки не пропало.'},
+ {t:'Упаковать стеклянный ёлочный шар. Он не должен касаться дна коробки.',a:['Выстелить дно стружкой','Положить шар в коробку','Высыпать стружку из коробки','Приклеить шар ко дну'],s:[0,1],h:'Когда шар окажется в коробке, под ним уже должна быть мягкая подстилка.',win:'Шар лежит на мягкой стружке.'},
+ {t:'Обе варежки уже в посылке. Соединить их так, чтобы одну нельзя было потерять.',a:['Связать варежки за петельки','Завязать каждую петельку отдельно','Разложить варежки по разным углам','Срезать петельки'],s:[0],h:'Нужен общий узел для двух петелек.',win:'Варежки связаны и останутся парой.'}
 ];
+const batches=[[0,1,2,3],[4,5,6,7],[8,9,0,1],[2,3,4,5],[6,7,8,9]];
 const EXTRA=['Наклеить наклейку «ГОСТ»','Позвать Кубика','Пересчитать наклейки','Обмотать коробку лентой','Нажать красную кнопку','Выключить свет'],FN=[2,4,4];
 const BM=[{len:[2,3,4],ms:800,replay:1,restart:0,nb:3,rev:0},{len:[3,5,7],ms:450,replay:1,restart:0,nb:5,rev:0},{len:[4,6,8,10],ms:260,replay:0,restart:1,nb:5,rev:1}];
 
@@ -5145,11 +5646,56 @@ const sprites={
  '    kkkkkkkkkkkkkkkk',
  '   kbbbbbbbbbbbbbbbbk',
  '  gggggggggggggggggggg'],
- box:['   rr rr   ','   yrrry   ',' kkkkkkkkk ','kyyyttryyyk','ktttrrrtttk',' kyytrryyk ',' ktytrryyk ',' ktttrrttk ',' kkkkkkkkk '],
- bell:['    kk    ','   kyyk   ','  kkkkkk  ',' kccwwcck ',' kcwwccck ',' kcwcctck ',' kcccctck ','kccccccctk','kkkkkkkkkk','    yy    '],
- drawer:['kkkkkkkkkkk','kyyyyyyyyyk','ktttttttttk','ktkwwwwwktk','ktttttttttk','kttkyyykttk','ktttkkktttk','kkkkkkkkkkk'],
+ box:[
+  "      kkk      kkk      ",
+  "     kpprrk  krpprk     ",
+  "    kprrrrkkrrrrrdk     ",
+  "    krk  kryyrk  dk     ",
+  "    kdrkkryyyyrkkdk     ",
+  "     kddrrryyrrddk      ",
+  " kkkkkkkkkkkkkkkkkkkkkk ",
+  " kwyyyyyykprrrkyyyyyyyk ",
+  " kyyyyyyykprrrkyyyyyyok ",
+  " kiooooookrrrdkooooooik ",
+  " kkkkkkkkkkkkkkkkkkkkkk ",
+  "  kttttttkrrrdkttttttk  ",
+  "  kyyoyyykprrrkyyyyook  ",
+  "  kywyyyykprrrkyyyoook  ",
+  "  kyyyyyykprrrkyyyoiok  ",
+  "  kyyyyyykprrrkyyooook  ",
+  "  kyyyyyokprrrkyoooook  ",
+  "  kyyyyookrrdkoooiiik   ",
+  "  kiiiiiikrrrdkiiiiiik  ",
+  "  kttttttkdddktttttttk  ",
+  "  kkkkkkkkkkkkkkkkkkkk  "
+],
+ drawer:[
+  '     kkkkkkkkkkkkkk     ',
+  '    kiiiiiiiiiiiiiik    ',
+  '   kikkkkkkkkkkkkkkik   ',
+  '  kikttkkkkkkkkkkkktik  ',
+  '  ktkkkwwwwwkkkwwwwktk  ',
+  '  ktkwweeeeewwwweeewtk  ',
+  '  ktkeeeeeeeeeeeeeektk  ',
+  '  ktkkkkkkkkkkkkkkkktk  ',
+  ' kkkkkkkkkkkkkkkkkkkkkk ',
+  ' kyymmmmmmmmmmmmmmmmyyk ',
+  ' kmkttttttttttttttttkmk ',
+  ' kmtitkkkkkkkkkkkkiitmk ',
+  ' kmtitkyyyyyyyyyykittmk ',
+  ' kmtttkyweeeeeeeyktiimk ',
+  ' kmitikyennnnneeyktttmk ',
+  ' kmtitkmmmmmmmmmmkitimk ',
+  ' kmtttzzkkkkkkkkzzittmk ',
+  ' kmitttkywyyyyymktttimk ',
+  ' kmttitkmmzzzzmmkttttmk ',
+  ' kzkzzzzkkkkkkkkzzzzkzk ',
+  ' kmmzzzzzzzzzzzzzzzzmmk ',
+  ' kkkkkkkkkkkkkkkkkkkkkk '
+ ],
  arrow:['    k    ','   kkk   ','  kkkkk  ',' kkkkkkk ','kkkkykkkk','   kyk   ','   kyk   ','   kyk   ']
 };
+const drawerInk={m:'#d79542',z:'#723822',e:'#ffe8b2',n:'#966746'};
 const palette={a:'#163e4b',d:'#772336',i:'#b98354',k:'#432634',w:'#fffdf5',y:'#ffcd62',t:'#a46135',r:'#ba3633',b:'#456991',g:'#8faac0',p:'#f58c68',o:'#e67526',f:'#247269'};
 function pixel(key,color,turn=0) {
   const im=el('canvas',null,'pz-pixel'), rows=sprites[key], g=im.getContext('2d');
@@ -5159,7 +5705,7 @@ function pixel(key,color,turn=0) {
   im.style.transform='rotate('+turn+'deg)';
   rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
     if(ch===' ')return;
-    g.fillStyle=palette[ch]||color;
+    g.fillStyle=(key==='drawer' && drawerInk[ch])||palette[ch]||color;
     g.fillRect(x+(size===24?0:Math.floor((size-row.length)/2)),y+Math.floor((size-rows.length)/2),1,1);
   }));
   return im;
@@ -5210,7 +5756,21 @@ function open(id,next,trial,skipConfirmed=false) {
 }
 
 function mail({level,q,board,finish,say,persist,live}) {
-  const map=MAPS[level],n=map.length;
+  const variants=MAPS[level];
+  if(q.variant==null){
+    if(q.route)q.variant=0;
+    else {
+      const key='buro3112.mail.'+level;
+      let index=Math.floor(Math.random()*variants.length);
+      try {
+        const last=localStorage.getItem(key);
+        if(last!==null)index=(Number(last)+1)%variants.length;
+        localStorage.setItem(key,String(index));
+      } catch {}
+      q.variant=index;
+    }
+  }
+  const [map,path]=variants[q.variant],n=map.length;
   q.route??=[[n-1,0]];
   const at=(r,c)=>map[r]?.[c];
   const count=()=>q.route.filter(([r,c])=>at(r,c)==='M').length;
@@ -5218,7 +5778,19 @@ function mail({level,q,board,finish,say,persist,live}) {
   const label={M:'Ящик',X:'Дымящая труба','#':'Ель',P:'Почта',S:'Старт','>':'Ветер вправо','<':'Ветер влево','^':'Ветер вверх',v:'Ветер вниз'};
   grid.style.setProperty('--n',n);
   const meter=el('strong');
-  board.append(el('p','Соберите письма из трёх красных ящиков и летите на почту. Ходите по соседним клеткам без повторов и диагоналей. Облетайте ели и трубы.'+(level?' Ветер сдвигает на одну клетку по стрелке.':'')),grid,controls);
+  const rules=el('ul');
+  rules.append(
+    el('li','Нажимайте на соседние клетки или используйте стрелки на клавиатуре.'),
+    el('li','Лететь можно вверх, вниз, вправо и влево.'),
+    el('li','Нельзя пролетать через ели, дымящие трубы и уже посещённые клетки.')
+  );
+  if(level)rules.append(el('li','Клетки со стрелками автоматически перемещают голубя ещё на одну клетку по направлению ветра.'));
+  const details=el('details'), summary=el('summary','Правила');
+  summary.style.cursor='pointer';
+  details.append(summary,rules,el('p','Если зашли в тупик, нажмите «Шаг назад» или «Сначала».'));
+  board.append(el('strong','Помогите голубю доставить письма!'),
+    el('p','Проложите маршрут через все три красных почтовых ящика, а затем доберитесь до здания почты.'),
+    details,grid,controls);
   const used=(r,c)=>q.route.some(([a,b])=>a===r&&b===c);
   function paint() {
     const [a,b]=q.route.at(-1);
@@ -5271,17 +5843,52 @@ function mail({level,q,board,finish,say,persist,live}) {
   controls.append(meter,button('Шаг назад',()=>{if(q.route.length>1&&q.route.pop()[2])q.route.pop();paint();say('')}),
     button('Сначала',()=>{q.route=[[n-1,0]];paint();say('')}));
   paint();
-  return ()=>['Начните с ближайшего ящика. К почте летите в последнюю очередь.','Если впереди тупик, отмените последний ход.',mailTips[level]];
+  return ()=>['Оставьте себе выход от третьего ящика к почте. По пройденным клеткам вернуться нельзя.','Если впереди тупик, отмените последний ход.','Начните сначала и двигайтесь так: '+path+'. Ветер уже учтён.'];
 }
 function archive({level,q,board,finish,say,persist}) {
-  const puzzle=AP[level];
-  board.append(el('p',puzzle.rule));
+  const variants=archiveVariants[level];
+  if(q.variant==null){
+    const key='buro3112.archive.'+level;
+    q.variant=0;
+    if(!q.marks){
+      try{
+        const last=localStorage.getItem(key);
+        q.variant=last===null?Math.floor(Math.random()*variants.length):(Number(last)+1)%variants.length;
+        localStorage.setItem(key,String(q.variant));
+      }catch{q.variant=Math.floor(Math.random()*variants.length)}
+    }
+    persist();
+  }
+  const puzzle={...AP[level],...variants[q.variant]};
+  const details=el('details'), summary=el('summary','Правила');
+  summary.style.cursor='pointer';
+  details.append(summary,
+    el('p','В одном из ящиков спрятан документ. На каждом ящике есть записки с утверждениями, которые могут быть правдивыми или ложными.'),
+    el('p','Ваша задача: определить, в каком ящике находится документ.'),
+    el('p','Кнопки «Правда» и «Ложь» позволяют отмечать свои ответы. Повторное нажатие снимает отметку.'));
+  board.append(el('strong','Найдите ящик с образцом подписи.'),el('p',puzzle.rule),details);
   const shelf=el('div',null,'pz-drawers');board.append(shelf);
   q.marks??=puzzle.notes.map(()=>0);
   puzzle.notes.forEach((note,i)=>{
     const cell=el('div',null,'pz-drawer'),name=puzzle.names[i];
-    const mark=button('',()=>{q.marks[i]=(q.marks[i]+1)%3;refresh();persist()});
-    function refresh(){mark.textContent=['Отметить','Правда','Ложь'][q.marks[i]];mark.className='pz-btn mark mark'+q.marks[i];mark.setAttribute('aria-label',name+' · '+mark.textContent)}
+    const mark=el('div',null,'pz-marks');
+    const choices=['Правда','Ложь'].map((label,j)=>{
+      const value=j+1;
+      const btn=button(label,()=>{
+        q.marks[i]=q.marks[i]===value?0:value;
+        refresh();persist();
+      });
+      btn.setAttribute('aria-label',name+' · '+label);
+      mark.append(btn);
+      return btn;
+    });
+    function refresh(){
+      choices.forEach((btn,j)=>{
+        const selected=q.marks[i]===j+1;
+        btn.classList.toggle('mark'+(j+1),selected);
+        btn.setAttribute('aria-pressed',String(selected));
+      });
+    }
     const open=button('Открыть',()=>{
       if(i===puzzle.ans)return finish(false,puzzle.win);
       say('Внутри: «'+JOKES[i%3]+'» Проверьте другую версию.',true);
@@ -5289,49 +5896,95 @@ function archive({level,q,board,finish,say,persist}) {
     open.setAttribute('aria-label','Открыть · '+name);refresh();
     cell.append(pixel('drawer'),el('strong',name),el('span',note),mark,open);shelf.append(cell);
   });
-  return ()=>[['Считайте, что каждая записка врёт.','Первые два ящика исключаются.','Откройте правый ящик.'],
-    ['Первая и третья записки противоречат друг другу.','Одна из них верна. Значит, вторая ложна.','Откройте левый ящик.'],
-    ['Сравните записки 5 и 7. Потом посмотрите на 4.','Проверьте случай, где верны только 1, 5 и 6.','Откройте третий ящик.']][level];
+  return ()=>[['Исключите каждый ящик, на который указывает хотя бы одна записка.',
+    'Попробуйте считать каждую записку по очереди единственной верной.',
+    'Сначала проверьте утверждения о документе, затем сравните записки.'][level],
+    puzzle.tip,'Откройте '+puzzle.names[puzzle.ans].toLowerCase()+'.'];
 }
-const mailTips=['↑↑↑↑↑ →→→→→','→→→→ ↑→↑ ←←↓ ←←↑← ↑↑→↑ →→→→','→→→↑ →→→→ ↑←↑↑ →↑↑↑↑ →↑']
-  .map(path=>'Начните сначала и двигайтесь так: '+path+'. Ветер уже учтён.');
 function factory({level,q,board,finish,say,persist}) {
+  if(!q.factoryRevision){if(!q.packed)q.steps=[];q.factoryRevision=1}
+  if(q.batch==null){
+    q.batch=0;
+    if(q.order==null){
+      const key='buro3112.factory.'+level;
+      q.batch=Math.floor(Math.random()*batches.length);
+      try{
+        const last=localStorage.getItem(key);
+        if(last!==null)q.batch=(Number(last)+1)%batches.length;
+        localStorage.setItem(key,String(q.batch));
+      }catch{}
+    }
+  }
+  const orders=batches[q.batch].map(i=>ORD[i]);
+  q.positions??={};
   q.order??=0;q.steps??=[];
   const title=el('strong'), rules=el('p'),actions=el('div',null,'pz-actions'),seq=el('div',null,'pz-order'),bar=el('div',null,'pz-row');
-  board.append(title,rules,actions,seq,bar);
-  const hard=level===2;
+  const hard=level===2,total=hard?5:FN[level];
+  const progress=el('strong');
+  board.append(progress,title,rules,actions,seq,bar);
+  seq.setAttribute('aria-live','polite');
+  if(q.order===1 && q.steps[0]===0 && !q.slotMode)q.steps.shift();
+  q.slotMode=true;
   function draw() {
-    persist();actions.replaceChildren();bar.replaceChildren();seq.textContent='';
-    if(q.order===4)return warehouse();
-    const order=ORD[q.order];
+    actions.replaceChildren();bar.replaceChildren();seq.replaceChildren();
+    progress.textContent='Заказ '+(q.order+1)+' из '+total;
+    if(q.order===4){seq.hidden=true;persist();return warehouse()}
+    const order=orders[q.order],labels=order.a.concat(hard?EXTRA:[]);
+    const answer=order.s.concat(hard?[order.a.length]:[]);
+    seq.hidden=false;
     title.textContent=order.t;
-    rules.textContent=hard?'Последний шаг каждого заказа – наклейка «ГОСТ».':level===0?order.h:'Выберите действия по порядку.';
-    const labels=order.a.concat(hard?EXTRA:[]);
-    const line=()=>{seq.textContent=q.steps.map(i=>labels[i]).join(' → ')||'Порядок действий пока не задан.';persist()};
-    const distractor=order.a.findIndex((_,i)=>!order.s.includes(i));
-    labels.forEach((name,i)=>{
-      if(!level && !order.s.includes(i) && i!==distractor)return;
-      actions.append(button(name,()=>{
-        if(q.steps.length>=labels.length)return say('Проверьте заказ или отмените лишние действия.',true);
-        q.steps.push(i);say('');line();
-      }));
-    });
-    line();
-    bar.append(button('Отменить шаг',()=>{q.steps.pop();line()}),button('Очистить',()=>{q.steps=[];line()}),
-      button('Проверить заказ',()=>{
-        const accepted=[order.s,...(order.alt||[])].some(a=>[...a,...(hard?[order.a.length]:[])].join()===q.steps.join());
-        if(!accepted){
-          if(hard){q.order=0;q.steps=[];draw();say('Автомат вернул заказы в начало очереди. Проверьте порядок и наклейку.',true)}
-          else say(order.h,true);
-          return;
-        }
-        if(q.order+1===FN[level]&&!hard)return finish();
-        q.order++;q.steps=[];draw();say('Заказ принят.');
+    if(q.packed){
+      progress.textContent='Упаковано '+(q.order+1)+' из '+total;
+      title.textContent='Заказ № '+(q.order+1)+' упакован!';
+      title.style.color='#365b47';
+      rules.textContent=order.win;
+      seq.textContent=answer.map(i=>labels[i]).join(' → ');
+      bar.append(button(q.order+1===total?'Завершить упаковку':q.order===3?'Перейти на склад':'Следующий заказ',()=>{
+        if(q.order+1===total)return finish();
+        q.packed=false;q.order++;q.steps=[];title.style.color='';say('');draw();
       },'pz-main'));
+      persist();return;
+    }
+    rules.textContent='Выберите нужные действия в правильном порядке. Для выполнения заказа может понадобиться одно или несколько действий. Использовать все необязательно.'+
+      (hard?' Последний шаг – наклейка «ГОСТ». Ошибка вернёт вас к первому заказу.':level===0?' '+order.h:'');
+    q.steps=[...new Set(q.steps)];
+    if(!q.positions[q.order]){
+      const ids=labels.map((_,i)=>i);
+      for(let i=ids.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [ids[i],ids[j]]=[ids[j],ids[i]];
+      }
+      q.positions[q.order]=ids;
+    }
+    q.positions[q.order].forEach(i=>{
+      const name=labels[i];
+      const choice=button(name,()=>{q.steps.push(i);say('');draw()});
+      if(q.steps.includes(i)){
+        choice.dataset.picked='true';
+        choice.textContent=(q.steps.indexOf(i)+1)+'. '+name;
+      }
+      choice.disabled=q.steps.includes(i);
+      actions.append(choice);
+    });
+    seq.hidden=!q.steps.length;
+    q.steps.forEach((id,i)=>seq.append(el('div',(i+1)+'. '+labels[id])));
+    const undo=button('Отменить шаг',()=>{q.steps.pop();say('');draw()});
+    const clear=button('Очистить',()=>{q.steps=[];say('');draw()});
+    undo.disabled=clear.disabled=!q.steps.length;
+    const pack=button('Упаковать',()=>{
+      if(answer.join()!==q.steps.join()){
+        if(hard){q.order=0;q.steps=[];draw();say('Заказ не упакован. Автомат вернул вас к первому заказу.',true)}
+        else {say('Заказ не упакован. '+order.h+' Измените шаги и попробуйте снова.',true)}
+        return;
+      }
+      q.packed=true;say('');sfxPlay('clue');draw();
+    },'pz-main');
+    pack.disabled=!q.steps.length;
+    bar.append(undo,clear,pack);persist();
   }
   function warehouse() {
     q.stacks??=[[5,4,3,2,1],[],[]];q.moves??=0;
-    title.textContent='Заказ № 5. Перенесите стопку на ленту 3';
+    title.textContent='Перенесите стопку на ленту 3';
     rules.textContent='Выберите ленту, затем место назначения. Снимать можно только верхнюю коробку. Большую на маленькую не ставьте.';
     actions.className='pz-belts';
     q.stacks.forEach((stack,i)=>{
@@ -5356,12 +6009,66 @@ function factory({level,q,board,finish,say,persist}) {
   }
   draw();
   return ()=>q.order===4?['Сначала освободите самую большую коробку.','Перенесите четыре верхние коробки на вторую ленту.','Соберите три маленькие на третьей, а четвёртую перенесите на вторую. Если застряли, я могу закончить.']:
-    [ORD[q.order].h,hard?'После всех действий наклейте «ГОСТ».':'Проверьте, что было сделано в предыдущем заказе.',
-    ORD[q.order].s.map(i=>ORD[q.order].a[i]).concat(hard?[EXTRA[0]]:[]).join(' → ')];
+    [orders[q.order].h,hard?'После всех действий наклейте «ГОСТ».':'Сначала определите, что должно оказаться в посылке.',
+    orders[q.order].s.map(i=>orders[q.order].a[i]).concat(hard?[EXTRA[0]]:[]).join(' → ')];
 }
 
 const bells=[['Снежинка','#509dd3',523.25],['Звезда','#edb531',659.25],['Варежка','#d9534f',783.99],['Ёлка','#409663',880],['Месяц','#9467bf',987.77]];
-const symbols=['..x.. /x.x.x/ .xxx./xxxxx/.xxx./x.x.x/..x..','..x../.xxx./xxxxx/.xxx./.x.x.','.xx../.xxx./.xxxx/.xxxx/.xxx./.xxx.','..x../.xxx./..x../.xxx./xxxxx/..x..','..xxx/.xx../xx.../xx.../.xx../..xxx'];
+function melodyBell(i) {
+  const im = el('canvas', null, 'pz-pixel');
+  im.width = im.height = 40;
+  im.setAttribute('aria-hidden','true');
+  const g = im.getContext('2d');
+  const ink='#371f35', bronze='#8f401e', gold='#ffae24', light='#fff3a2';
+  const [deep,shade,glow] = [
+    ['#193668','#2464a7','#9aeaff'], ['#8e3d17','#d77c17','#fff88e'],
+    ['#841637','#b52440','#ff9681'], ['#12444a','#126655','#85e2a0'],
+    ['#452566','#644196','#d8a4ff']
+  ][i];
+  const paint=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const band=(y,r,h,c)=>paint(20-r,y,r*2,h,c);
+  // Кольцо, язычок и тёмная внутренняя часть раструба.
+  for(const y of [1,2,3,4,5,6,7,8]){
+    const r=[0,3,4,5,5,5,5,4,3][y];
+    band(y,r,1,ink);band(y,r-1,1,y<5?gold:bronze);
+    if(y>=3&&y<=6)band(y,2,1,ink);
+    if(y===4||y===5)g.clearRect(19,y,2,1);
+  }
+  paint(17,2,4,1,light);
+  band(34,5,3,ink);band(37,4,1,ink);band(38,2,1,ink);
+  band(34,4,2,bronze);band(36,3,1,gold);band(37,2,1,bronze);
+  paint(18,35,2,2,light);
+  band(32,15,2,ink);band(34,12,1,ink);
+  // Силуэт и ступенчатые блики на цветной эмали.
+  [4,7,9,10,11,12,12,13,13,13,13,13,13,13,13,13,14,14,15,16,17].forEach((r,j)=>{
+    const y=8+j;
+    band(y,r,1,ink);
+    if(!j)return;
+    band(y,r-1,1,deep);
+    paint(21-r,y,2*r-5,1,shade);
+    paint(22-r,y,2*r-9,1,bells[i][1]);
+    paint(23-r,y,2,1,glow);
+    if(j<5)paint(23-r,y,2*r-10,1,glow);
+  });
+  paint(11,14,2,4,'#fffde0');paint(10,18,2,3,glow);
+  paint(29,22,1,3,glow);
+  band(7,5,3,ink);band(8,4,1,gold);paint(17,8,3,1,light);
+  band(28,17,5,ink);band(29,18,3,ink);band(29,16,3,bronze);
+  band(29,14,2,gold);band(29,11,1,light);paint(6,30,3,1,light);
+  band(32,13,1,deep);
+  const symbol = [
+    '...x.../x..x..x/.x.x.x./xxxxxxx/.x.x.x./x..x..x/...x...',
+    '...x.../..xxx../xxxxxxx/.xxxxx./..xxx../.xx.xx./.x...x.',
+    '..xxx../.xxxxx./.xxxxx./xxxxxx./xxxxxx./.xxxx../..xxxx.',
+    '...x.../..xxx../...x.../.xxxxx./..xxx../xxxxxxx/...x...',
+    '..xxxx./.xxx.../xxx..../xxx..../xxx..../.xxx.../..xxxx.'
+  ][i].split('/');
+  for (const [dx,dy,c] of [[-1,0,deep],[1,0,deep],[0,-1,deep],[0,1,deep],[0,0,'#fff9db']])
+    symbol.forEach((row,y)=>[...row].forEach((v,x)=>{
+      if(v==='x')paint(13+x*2+dx,13+y*2+dy,2,2,c);
+    }));
+  return im;
+}
 function tone(i){
   if (!sfxOn) return;
   try{
@@ -5374,13 +6081,37 @@ function tone(i){
     osc.connect(gain);gain.connect(effectsBus);osc.start(t);osc.stop(t+.6);
   }catch{}
 }
+const bellStarts=new Map();
+function nextMelody(level){
+  const {nb,len}=BM[level],key='buro3112.bells.'+level;
+  const random=n=>Math.floor(Math.random()*n);
+  // Cycle through all distinct opening pairs before reusing one.
+  const count=nb*(nb-1);
+  let index=bellStarts.get(level);
+  try{
+    const saved=localStorage.getItem(key);
+    if(saved!==null && Number.isInteger(+saved) && +saved>=0 && +saved<count)index=+saved;
+  }catch{}
+  index=index==null?random(count):(index+1)%count;
+  bellStarts.set(level,index);
+  try{localStorage.setItem(key,String(index))}catch{}
+  const first=index%nb;
+  const notes=[first,(first+1+Math.floor(index/nb))%nb];
+  while(notes.length<len.at(-1)){
+    const choices=Array.from({length:nb},(_,i)=>i).filter(i=>i!==notes.at(-1));
+    const unused=choices.filter(i=>!notes.includes(i));
+    const pool=unused.length?unused:choices;
+    notes.push(pool[random(pool.length)]);
+  }
+  return notes;
+}
 function tower({level,q,board,finish,say,live,persist}) {
   const b=BM[level], group=el('div',null,'pz-bells'), row=el('div',null,'pz-row'), meter=el('strong');
   let locked=true,pos=0;
   q.round??=0;q.sound??=true;
   const sound=button('',()=>{q.sound=!q.sound;sync()});
   const play=button(q.notes?'Продолжить':'Начать',()=>{
-    if(!q.notes)q.notes=Array.from({length:b.len.at(-1)},()=>Math.floor(Math.random()*b.nb));
+    q.notes??=nextMelody(level);
     replay();
   },'pz-main');
   function sync(){
@@ -5421,10 +6152,8 @@ function tower({level,q,board,finish,say,live,persist}) {
       q.round++;pos=0;persist();say('Верно! Слушайте дальше.');await wait(900);replay();
     }
   }
-  bells.slice(0,b.nb).forEach(([name,color],i)=>{
-    const btn=button('',()=>press(i),'pz-bell'),im=pixel('bell',color),g=im.getContext('2d');
-    g.fillStyle='#3d2832';
-    symbols[i].replaceAll(' ','').split('/').forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch==='x')g.fillRect(x+3,y+3,1,1)}));
+  bells.slice(0,b.nb).forEach(([name],i)=>{
+    const btn=button('',()=>press(i),'pz-bell'),im=melodyBell(i);
     btn.append(im,el('span',name));group.append(btn);
   });
   row.append(play,sound);
@@ -5716,10 +6445,15 @@ function bookCover() {
   row.append(el('span', '31 декабря · 21:40', 'bk-mark'));
   page.push(el('p', DATA.book.lead, 'bk-lead'));
   const got = DATA.items.filter(i => s[i.flag] || (i.flag === 'invite2' && s.drawing)).length;
-  const solved = DATA.scenes.filter(sc => s[sc.id]).length;
-  page.push(el('p', 'Найдено предметов: ' + got + ' из ' + DATA.items.length +
-    ' · сцен пройдено: ' + solved + ' из ' + DATA.scenes.length, 'bk-small'));
-  page.push(el('p', progressText(), 'bk-small'));
+  const itemsText = 'Найдено предметов: ' + got + ' из ' + DATA.items.length;
+  if (s.mode || s.end || s.early || unlocked.size) {
+    const solved = DATA.scenes.filter(sc => s[sc.id]).length;
+    page.push(el('p', itemsText +
+      ' · сцен пройдено: ' + solved + ' из ' + DATA.scenes.length, 'bk-small'));
+    page.push(el('p', progressText(), 'bk-small'));
+  } else {
+    page.push(el('p', itemsText + ' · Подсказок использовано:\u00a0' + (s.hints || 0), 'bk-small'));
+  }
   page.push(el('p', 'Заявление принято', 'bk-accepted'));
   page.push(el('p', 'Отказаться от расследования нельзя.', 'bk-hint'));
   if (!adminPreview && metricsAllowed()) startMetrics();
