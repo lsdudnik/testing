@@ -1274,7 +1274,7 @@ html:has(#rotateHint[open]){overflow:hidden}
  #d.talk.illustrated .dlg-portrait{top:50%;transform:translateY(-50%) rotate(-4deg)}
  #d.talk.illustrated .dlg-panel::after{top:calc(50% - var(--photo-width) / 2 - var(--inset) + 4px)}
 }
-#d.talk .dlg-portrait img{aspect-ratio:1;height:100%;object-fit:cover;object-position:center}
+#d.talk .dlg-portrait :is(img,canvas){display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #d.places .dlg-portrait img{aspect-ratio:1;object-fit:cover;object-position:center}
 #d.places .btns button{text-align:center}
 /* Две ступени по 2 px. Внутренний угол продолжает контур рамки. */
@@ -1580,7 +1580,7 @@ bootScreen.showModal();
    "title": "Угостить его своей конфетой",
    "who": "Путешественник",
    "line": "Это мне? Спасибо. А фантик можно оставить?",
-   "extra": "Я его расправлю, сложу вчетверо и спрячу в карман. Так он не помнётся.",
+   "extra": "Я его расправлю, сложу вчетверо и спрячу в карман. Так он не помнётся. Ой, у меня даже песенка сложилась! «Раз конфетка, два конфетка…» А дальше пока не придумал.",
    "req": "meet !invite !invite2"
   },
   {
@@ -1640,7 +1640,7 @@ bootScreen.showModal();
    "title": "Попросить протокол собрания",
    "who": "Секретарь снеговиков",
    "line": "До башни мы так и не добрались. Бюро проверило пломбу на люке, и Геннадий Петрович велел всё отменить. Вот протокол собрания.",
-   "extra": "Читаю дословно: «План отменить, колпак переделать в салатницу». Протокол от вечера 29 декабря. По акту пломба на люке цела с 26-го.",
+   "extra": "Читаю дословно: «План отменить, колпак переделать в салатницу». Протокол от вечера 29 декабря. По акту пломба на люке цела с 26-го. Кстати, к протоколу мы приложили копию старого решения фабрики. Когда-то нас тоже не было в списке получателей подарков. Вот этим решением нас туда и внесли.",
    "req": "plan post"
   },
   {
@@ -1700,7 +1700,7 @@ bootScreen.showModal();
    "title": "Открыть старую книгу",
    "who": "Архивариус",
    "line": "Вот старая книга. В графе «Кому» пишут имя жителя. А Новый год у нас в другой графе – «По какому поводу».",
-   "extra": "В этом году бюро впервые пообещало подарки и временным жителям. А правило оставили прежнее. Вот макет объявления с подписью бюро от 12 декабря.",
+   "extra": "В этом году бюро впервые пообещало подарки и временным жителям. А правило оставили прежнее. Вот макет объявления с подписью бюро от 12 декабря. Феликс может изменить список, если покажете ему, как фабрика уже меняла это правило. Копия такого решения есть у снеговиков в приложении к протоколу собрания.",
    "req": "talk refusal"
   },
   {
@@ -1758,7 +1758,7 @@ bootScreen.showModal();
    "title": "Подарки для всех",
    "button": "Исправить правило вместе с Феликсом",
    "req": "history minutes",
-   "text": "Феликс дописывает в книгу получателей «Все годы». «А в графе „По какому поводу“ что оставить?» Новый год берёт свой первый набор. «Так меня же. Я и там, и там». Часы бьют полночь.",
+   "text": "Феликс сверяется с решением из протокола снеговиков и дописывает в книгу получателей «Все годы». «А в графе „По какому поводу“ что оставить?» Новый год берёт свой первый набор. «Так меня же. Я и там, и там». Часы бьют полночь.",
    "year": "Фабрика обязана приготовить набор и следующему году. В книге появилась новая строка: «Праздники тоже получают подарки»."
   },
   {
@@ -1781,7 +1781,7 @@ bootScreen.showModal();
    "key": 5,
    "title": "Декабрь навсегда",
    "button": "Оставить дежурство без замены",
-   "req": "plan",
+   "req": "",
    "text": "Новый год подтверждает отказ. Детектив не берёт дежурство. За минуту до полуночи Начальник закрывает журнал набора: «На каникулы у нас восемь желающих. На целый год – ни одного». Наступает 32 декабря.",
    "year": "На 213 декабря приходит жалоба от июля. Очередь следующего года пока не наступит. Правило о подарках сохранено."
   },
@@ -1814,7 +1814,7 @@ bootScreen.showModal();
    "title": "Коробка с сюрпризом",
    "button": "Вручить коробку с Кубиком",
    "req": "box !out sweet",
-   "text": "«Куплет первый из двадцати семи!» Кубик вылетает из коробки с шоколадом. На втором куплете Новый год, смеясь, устанавливает звезду.",
+   "text": "Вы протягиваете коробку и напеваете: «Раз конфетка, два конфетка…» Новый год узнаёт свою песенку. «А дальше?» Из коробки вылетает Кубик с шоколадом. «Три – поющая конфетка! Куплет первый из двадцати семи!» На втором куплете Новый год, смеясь, устанавливает звезду.",
    "year": "У Кубика есть план следующего сюрприза. Официальный список пока прежний."
   },
   {
@@ -1937,7 +1937,7 @@ bootScreen.showModal();
    "flag": "minutes",
    "short": "Собрание",
    "name": "Протокол собрания",
-   "desc": "План отменили. Пломба на люке башни цела с 26 декабря.",
+   "desc": "План отменили. Пломба на люке башни цела с 26 декабря. В приложении – решение фабрики о включении снеговиков в список получателей подарков.",
    "icon": "minutes"
   },
   {
@@ -3318,6 +3318,37 @@ function show(title, msg, options = [], seal, taskText, who) {
   const nodes = typeof msg === 'string' ? String(msg).split('\n\n').map(t => el('p', t)) : msg;
   render(title, nodes, options, seal, taskText, who);
 }
+const portraitBounds = new Map();
+function fitDialoguePortrait(img,src) {
+  const w=img.naturalWidth,h=img.naturalHeight;
+  const canvas=document.createElement('canvas');
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  let bounds=portraitBounds.get(src);
+  if(!bounds){
+    ctx.drawImage(img,0,0);
+    const data=ctx.getImageData(0,0,w,h).data;
+    const bg=[...data.slice(0,3)];
+    let left=w,right=-1,top=h,bottom=-1;
+    // Ignore the parchment and small WebP colour variations around the ink.
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+      if(data[i+3]<32 || Math.max(Math.abs(data[i]-bg[0]),Math.abs(data[i+1]-bg[1]),Math.abs(data[i+2]-bg[2]))<56)continue;
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    if(right<left)return;
+    bounds={left,right,top,bottom,bg};
+    portraitBounds.set(src,bounds);
+  }
+  const {left,right,top,bottom,bg}=bounds;
+  const side=Math.ceil(Math.max(right-left+1,bottom-top+1)/.93);
+  canvas.width=canvas.height=side;
+  ctx.fillStyle='rgb('+bg.join(',')+')';
+  ctx.fillRect(0,0,side,side);
+  ctx.drawImage(img,Math.round((side-left-right-1)/2),Math.round((side-top-bottom-1)/2));
+  canvas.setAttribute('aria-hidden','true');
+  img.replaceWith(canvas);
+}
 function portraitFor(who, text) {
   const key = (DATA.whoPortrait || {})[who];
   if (!key) return null;
@@ -3380,9 +3411,10 @@ function render(title, nodes, options = [], seal, taskText, who) {
     d.classList.add('illustrated');
     const frame = el('div', null, 'dlg-portrait');
     const img = document.createElement('img');
-    img.src = mapPhoto ? ART[1] : src;
     img.alt = '';
     frame.append(img);
+    if(talk) img.onload=()=>fitDialoguePortrait(img,src);
+    img.src = mapPhoto ? ART[1] : src;
     panel.append(frame);
   }
   panel.append(el('h3', title, 'dlg-title'));
@@ -3528,13 +3560,13 @@ function act(sc, force, exchange) {
     extra = '';
   }
   if (sc.id === 'snowgirl' && s.invite) {
-    line = 'Вы уже договорились о встрече? Путешественник оставил там для вас рисунок.';
+    line = s.talk ? 'Путешественник оставил для вас рисунок у Кондитера.'
+      : 'Кондитер просил передать, что у него для вас есть рисунок.';
     extra = '';
   }
   if (sc.id === 'refusal') {
     if (s.talk) { extra += ' ' + felixConfirmation; s.felixConfirmed = true; }
-    extra += ' Вот корешок от 17 декабря с рисунком коробки и отметкой «Выдано временному жителю».';
-    if (!s.talk) extra = 'Пока могу показать только выписку без имени. Чтобы сверить данные с квитанцией, мне нужно разрешение заявителя.';
+    else extra = 'Пока могу показать только выписку без имени. Чтобы сверить данные с квитанцией, мне нужно разрешение заявителя.';
   }
   if (sc.id === 'fox' && s.plan) line = 'Да, календари снеговикам продал я. ' + line;
   if (sc.id === 'support' && s.party) line += ' Сейчас позову весь хор!';
@@ -3556,6 +3588,8 @@ function act(sc, force, exchange) {
   const question = exchange ? 'Детектив: «' + exchange[0] + '»' : '';
   if (exchange) line = exchange[1] + '\n\n' + line;
   if (sc.id === 'invite2' && !s.meet) line = 'А вы удачно зашли! Тот, кому вы оставили записку, прочитал её и велел передать вот это.';
+  if ((sc.id === 'box' && s.sweet) || (sc.id === 'sweet' && s.box && !s.out))
+    extra += '\n\nИз коробки доносится шёпот Кубика: «Я придумал продолжение его песенки! Когда будете вручать коробку, спойте первую строчку. Это мой сигнал».';
   if (sc.id === 'gift' && !s.caseBag) line = 'Конфеты я уже выбрал, чек спрятал. А вот коробка нужна особенная. У Старого года, помнится, была такая.';
   if (sc.id === 'gift' && s.caseBag) line = 'Конфеты я выбрал, чек спрятал. Давайте вашу коробку. Вот так, и бантик сверху!';
   const assembled = (sc.id === 'caseBag' && s.gift) || (sc.id === 'gift' && s.caseBag);
@@ -3734,7 +3768,7 @@ const CONSEQ = {
   7: 'Спросить, почему он до сих пор хранит фантик?',
   8: 'Принять условия Лиса? Договор будет действовать сто лет.',
   10: 'Закрыть дело на основании ответного письма?',
-  9: '«Кубик, готов?» Из коробки доносится шёпот: «Готов! Только открывайте осторожно». Вручить подарок?',
+  9: '«Кубик, готов?» Из коробки доносится шёпот: «Готов! Помните его песенку про карамель? Начинайте, я подхвачу». Вручить подарок?',
 };
 function confirmEnding(e, back) {
   show('Ваше решение', CONSEQ[e.key] + '\n\nПосле подтверждения прохождение закончится.',
@@ -3944,8 +3978,9 @@ function debate() {
 /* ── осмотр и карта ────────────────────────────────────── */
 function takeDrawing() {
   s.drawing = true;
-  const line = 'Снегурочка передала, что вы уже знаете дорогу. А вот и рисунок. ' + (s.meet ? 'Ваш знакомый' : 'Тот, кому вы оставили записку,') + ' сам нарисовал башню и попросил отдать вам.';
-  record('Рисунок путешественника', line);
+  const line = s.talk ? 'Новый год сам нарисовал башню и попросил передать вам рисунок.'
+    : 'Вот рисунок, о котором говорила Снегурочка. Видите, как точно здесь нарисованы часы на башне?';
+  record(s.talk ? 'Рисунок путешественника' : 'Рисунок башни', line);
   syncSceneActions();
   if (dialogueDone('Кондитер')) return idleDialogue('Кондитер', line);
   show('Кондитер', line, [['Вернуться в комнату', () => {}]]);
@@ -4086,7 +4121,7 @@ function talkFox() {
   idleDialogue('Лис', s.terms ? 'Приятно было иметь с вами дело, детектив.' : s.deal ? 'Договор на зелёном кресле. Мелкий шрифт особенно рекомендую.' :
     'Сначала загляните на почту, детектив.');
 }
-const felixConfirmation = 'Теперь у нас есть разрешение. Сверяю с квитанцией… Имя совпадает! Заявку № 314 подал Новый год.';
+const felixConfirmation = 'Теперь у нас есть разрешение. Сверяю с квитанцией… Имя совпадает! Заявку № 314 подал Новый год. Вот корешок от 17 декабря с рисунком коробки и отметкой «Выдано временному жителю».';
 function talkFelix() {
   if (s.refusal && s.talk && !s.felixConfirmed) {
     s.felixConfirmed = true;
@@ -4653,7 +4688,7 @@ function renderBag() {
   if (s.mode && !s.sweet && !unusedItem('sweet'))
     items.unshift({flag:'sweet', short:'Карамель', name:'Карамель', desc:'Моя конфета. Можно кого-нибудь угостить.'});
   if (s.drawing && !s.invite2 && !s.talk)
-    items.push({...DATA.items.find(it => it.flag === 'invite2'), desc:'Путешественник нарисовал часовую башню и оставил рисунок у кондитера.'});
+    items.push({...DATA.items.find(it => it.flag === 'invite2'), name:'Рисунок башни', desc:'Рисунок часовой башни, который вам передал Кондитер.'});
   const had = lastBag;
   const fresh = had ? items.filter(it => !had.includes(it.flag)).map(it => it.flag) : [];
   lastBag = items.map(it => it.flag);
