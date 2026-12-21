@@ -839,7 +839,7 @@ function sfxInit() {
 let s = { at: 0, seen: [0], notes: {}, mode: 0 };
 const KEY = 'buro.story.3';
 try { s = Object.assign(s, JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} try { syncSceneActions(); renderBag(); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); window.YandexCloud?.changed(); } catch (e) {} try { syncSceneActions(); renderBag(); } catch (e) {} }
 
 /* ── условия ───────────────────────────────────────────── */
 function ok(req) {
@@ -910,7 +910,7 @@ try {
 function rememberEnding() {
   if (!s.end) return;
   unlocked.add(s.end);
-  try { localStorage.setItem('buro.endings', JSON.stringify([...unlocked])); } catch {}
+  try { localStorage.setItem('buro.endings', JSON.stringify([...unlocked])); window.YandexCloud?.changed(); } catch {}
 }
 rememberEnding();
 function progressText() {
@@ -1071,7 +1071,7 @@ function render(title, nodes, options = [], seal, taskText, who) {
     box.append(b);
   }
   if (options.length) panel.append(box);
-  if (!d.open) d.showModal();
+  if (!d.open) { window.buroDialog(d); d.showModal(); }
   guardUntil = performance.now() + (branch ? 500 : 320);
   d.scrollTop = 0;
   if (lastTap && performance.now() - lastTap.time < 450) {
@@ -3864,14 +3864,18 @@ function nextMelody(level){
 }
 function tower({level,q,board,finish,say,live,persist}) {
   const b=BM[level], group=el('div',null,'pz-bells'), row=el('div',null,'pz-row'), meter=el('strong');
-  let locked=true,pos=0;
   q.round??=0;q.sound??=true;
+  // Сохраняем не только раунд, но и уже сыгранную часть мелодии.
+  // Старые сохранения без позиции продолжаются с начала текущего раунда.
+  let locked=true;
+  let pos=Array.isArray(q.notes) && Number.isInteger(q.pos) && q.pos>0 && q.pos<b.len[q.round] ? q.pos : 0;
   const sound=button('',()=>{q.sound=!q.sound;sync()});
   const play=button(q.notes?'Продолжить':'Начать',()=>{
     q.notes??=nextMelody(level);
     replay();
   },'pz-main');
   function sync(){
+    q.pos=pos;
     meter.textContent='Раунд '+(q.round+1)+' из '+b.len.length+' · '+pos+' / '+b.len[q.round];
     sound.textContent=q.sound?'Звук включён':'Без звука';sound.setAttribute('aria-pressed',String(q.sound));persist();
   }
@@ -3907,7 +3911,7 @@ function tower({level,q,board,finish,say,live,persist}) {
     if(pos===len){
       locked=true;play.disabled=true;
       if(q.round===b.len.length-1)return finish();
-      q.round++;pos=0;persist();say('Верно! Слушайте дальше.');await wait(900);replay();
+      q.round++;pos=0;q.pos=0;persist();say('Верно! Слушайте дальше.');await wait(900);replay();
     }
   }
   bells.slice(0,b.nb).forEach(([name],i)=>{
@@ -3917,6 +3921,11 @@ function tower({level,q,board,finish,say,live,persist}) {
   row.append(play,sound);
   board.append(meter,el('p',b.rev?'Играйте в обратном порядке. Один показ на раунд. При ошибке начнём с первого.':'Повторите звон по подсветке или на слух. При ошибке повторим только этот раунд.'),group,row);
   sync();
+  if(pos>0){
+    // Игрок может продолжить с уже сыгранной ноты без повторного показа.
+    locked=false;play.textContent='Показать ещё раз';play.disabled=!b.replay;
+    say('Продолжайте мелодию с того места, где остановились.');
+  }
   const hints=()=>['Следите за светлой рамкой вокруг колокола.','Запоминайте мелодию парами.',q.notes? q.notes.slice(0,b.len[q.round]).map(i=>bells[i][0])[b.rev?'reverse':'slice']().join(' → '):'Нажмите «Начать». Я подскажу порядок после показа.'];
   function solution(){
     q.notes??=nextMelody(level);persist();
@@ -4008,6 +4017,7 @@ function bkRender(left, right, nav, opened, target) {
   const R = target?.bkR || document.getElementById('bkR');
   const N = target?.bkNav || document.getElementById('bkNav');
   box.classList.toggle('opened', !!opened);
+  box.classList.toggle('history', bkState === 'history');
   L.replaceChildren();
   R.replaceChildren();
   for (const n of left || []) L.append(n);
@@ -4158,6 +4168,39 @@ function prepareBookPhoto() {
   return bkPhoto;
 }
 // В сборке Яндекс Игр отдельная Метрика сайта не подключается.
+function bookHistory() {
+  discardIntro();
+  bkState = 'history';
+  const {count, total} = itemProgress(s);
+  const solved = DATA.scenes.filter(sc => s[sc.id]).length;
+  function stat(label, value, max) {
+    const group = el('div'), row = el('div',null,'case-stat');
+    const number = el('b',String(value));
+    if (max) number.append(el('small',' / ' + max));
+    row.append(el('span',label),number);
+    group.append(row);
+    if (max) {
+      const track = el('div',null,'case-track');
+      for (let i=0;i<max;i++) track.append(el('i',null,i<value?'found':''));
+      group.append(track);
+    }
+    return group;
+  }
+  const left = el('div',null,'case-stats'), right = el('div',null,'case-stats');
+  left.append(el('header','Прохождение'),stat('Предметы',count,total),
+    stat('Сцены',solved,DATA.scenes.length),stat('Подсказки',s.hints || 0));
+  const finals = el('div',null,'case-finals');
+  DATA.ends.forEach((end,i)=>{
+    const found = unlocked.has(end.key);
+    const badge = el('span',null,found?'found':'');
+    badge.append(el('i'),String(i+1).padStart(2,'0'));
+    badge.setAttribute('aria-label','Концовка ' + (i+1) + (found?' открыта':' закрыта'));
+    finals.append(badge);
+  });
+  right.append(el('header','Концовки'),stat('Открыто',unlocked.size,DATA.ends.length),finals);
+  bkRender([left], [right], [['Назад', bookCover, 'primary']], true);
+}
+
 function bookCover() {
   bkState = 'cover';
   const page = [
@@ -4176,16 +4219,8 @@ function bookCover() {
   row.append(el('span', 'Заявка № 314', 'bk-mark'));
   row.append(el('span', '31 декабря · 21:40', 'bk-mark'));
   page.push(el('p', DATA.book.lead, 'bk-lead'));
-  const {count:got, total:itemTotal} = itemProgress(s);
-  const itemsText = 'Получено предметов: ' + got + ' из ' + itemTotal;
-  if (s.mode || s.end || s.early || unlocked.size) {
-    const solved = DATA.scenes.filter(sc => s[sc.id]).length;
-    page.push(el('p', itemsText +
-      ' · сцен пройдено: ' + solved + ' из ' + DATA.scenes.length, 'bk-small'));
-    page.push(el('p', progressText(), 'bk-small'));
-  } else {
-    page.push(el('p', itemsText + ' · Подсказок использовано:\u00a0' + (s.hints || 0), 'bk-small'));
-  }
+  if (window.YandexCloud?.status() === 'local') page.push(el('p', 'Облако недоступно: прогресс сохраняется только на этом устройстве.', 'bk-small'));
+  else if (window.YandexCloud?.status() === 'retry') page.push(el('p', 'Нет связи с облаком: прогресс сохранён на устройстве, повторяем отправку.', 'bk-small'));
   page.push(el('p', 'Заявление принято', 'bk-accepted'));
   page.push(el('p', 'Отказаться от расследования нельзя.', 'bk-hint'));
   const resumable = s.mode && !s.end && !s.early;
@@ -4193,6 +4228,7 @@ function bookCover() {
   if (resumable) nav.unshift(['Продолжить · ' + names[s.at || 0], () => { bkHide(); enter(s.at || 0); }, 'primary']);
   if (s.end) nav.unshift(['Открыть протокол', () => protocolScreen(), 'primary']);
   else if (s.early) nav.unshift(['Прочитать протокол', () => finish(10), 'primary']);
+  nav.splice(nav.length - 1, 0, ['История', bookHistory]);
   const content = el('div',null,'bk-cover-content');
   content.append(...page);
   bkRender(null, [content], nav, false);
@@ -4406,7 +4442,7 @@ rotateHint.oncancel = e => e.preventDefault();
 function syncOrientation() {
   if (portraitScreen.matches) {
     held = {};
-    if (!rotateHint.open) rotateHint.showModal();
+    if (!rotateHint.open) { window.buroDialog(rotateHint); rotateHint.showModal(); }
   } else if (rotateHint.open) {
     rotateHint.close();
     if (!d.open && !bkEl().hidden) focusBook();
@@ -4444,7 +4480,14 @@ async function prepareGame() {
     status.textContent = 'Подготовка дела · ' + Math.floor(100 * bar.value / bar.max) + '%';
   };
   const results = await Promise.allSettled([
-    ...images.map(img => Promise.resolve().then(() => img.decode()).finally(tick)),
+    ...images.map(img => Promise.resolve().then(() => {
+      if (typeof img.decode === 'function') return img.decode();
+      if (img.complete) return img.naturalWidth ? undefined : Promise.reject(new Error('Изображение не загружено'));
+      return new Promise((resolve, reject) => {
+        img.addEventListener('load', resolve, {once:true});
+        img.addEventListener('error', reject, {once:true});
+      });
+    }).finally(tick)),
     Promise.resolve(document.fonts?.ready).finally(tick)
   ]);
   if (art.some((img,i) => results[i].status === 'rejected' && !img.naturalWidth)) {
@@ -4472,7 +4515,8 @@ async function prepareGame() {
   }
   bootScreen.close();
   enter(s.at || 0); focusBook();
-  portraitScreen.addEventListener("change", syncOrientation);
+  if (portraitScreen.addEventListener) portraitScreen.addEventListener("change", syncOrientation);
+  else portraitScreen.addListener(syncOrientation);
   syncOrientation();
   window.YandexBridge.ready();
   requestAnimationFrame(draw);

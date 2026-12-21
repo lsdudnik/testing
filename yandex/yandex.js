@@ -8,6 +8,9 @@
   let hidden = document.hidden;
   let blurred = false;
   let adPending = false;
+  // После таймаута SDK может всё же открыть рекламу. Не запускаем второй
+  // запрос, пока первый не завершится callback-ом, даже если игра продолжилась.
+  let unresolvedAd = null;
   const openAds = new Set();
   let lastAdAt = performance.now();
   const AD_INTERVAL = 180000; // Наш добровольный интервал, а не требование платформы.
@@ -112,6 +115,11 @@
   // Ошибка будет показана загрузочным экраном, когда завершится загрузка ресурсов.
   initialized.catch(() => {});
 
+  function getPlayer() {
+    if (!sdk || typeof sdk.getPlayer !== 'function') return Promise.resolve(null);
+    return sdk.getPlayer();
+  }
+
   function ready() {
     if (!sdk || readySent) return;
     sdk.features.LoadingAPI.ready();
@@ -122,7 +130,7 @@
   // пропущенная/недоступная реклама не блокирует продолжение игры.
   function showAd(kind, onReward, done) {
     const method = kind === 'rewarded' ? 'showRewardedVideo' : 'showFullscreenAdv';
-    if (isPaused() || typeof sdk?.adv?.[method] !== 'function') {
+    if (isPaused() || unresolvedAd || typeof sdk?.adv?.[method] !== 'function') {
       done(false);
       return;
     }
@@ -130,6 +138,7 @@
     let finished = false, rewarded = false, opened = false;
     let watchdog;
     adPending = true;
+    unresolvedAd = token;
     updatePause();
     function finish() {
       if (finished) return;
@@ -157,16 +166,18 @@
           onReward();
         },
         onClose() {
+          if (unresolvedAd === token) unresolvedAd = null;
           // SDK может ответить после истечения таймера ожидания открытия.
           if (finished) { openAds.delete(token); updatePause(); return; }
           finish();
         },
         onError() {
+          if (unresolvedAd === token) unresolvedAd = null;
           if (finished) { openAds.delete(token); updatePause(); return; }
           finish();
         }
       }});
-    } catch (_) { finish(); }
+    } catch (_) { if (unresolvedAd === token) unresolvedAd = null; finish(); }
   }
   function interstitial(done) {
     if (performance.now() - lastAdAt < AD_INTERVAL) return done();
@@ -174,5 +185,5 @@
   }
   function rewarded(onReward, done) { showAd('rewarded', onReward, done); }
 
-  window.YandexBridge = Object.freeze({ initialized, ready, isPaused, onPauseChange, wait, interstitial, rewarded });
+  window.YandexBridge = Object.freeze({ initialized, getPlayer, ready, isPaused, onPauseChange, wait, interstitial, rewarded });
 })();
