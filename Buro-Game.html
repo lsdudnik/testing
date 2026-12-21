@@ -972,14 +972,12 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 
 #d.puzzle .dlg-panel{padding:clamp(14px,2vw,24px)}
 #d.puzzle .dlg-title{margin-bottom:10px}
-#d .pz,#d .pz-admin{font:600 calc(var(--t-read) * var(--k))/1.35 var(--body);color:var(--ink)}
-#d .pz-row,#d .pz-admin{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-#d .pz-admin{padding:10px 0;border-top:1px solid var(--line)}
-#d .pz-admin strong{flex:1 1 215px}
+#d .pz{font:600 calc(var(--t-read) * var(--k))/1.35 var(--body);color:var(--ink)}
+#d .pz-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 #d .pz>.pz-row:first-child{flex-wrap:nowrap;justify-content:flex-start;padding:6px 12px;background:#f6e7cb;border-left:3px solid var(--wine)}
 #d .pz-board{display:grid;gap:10px;margin:12px 0 4px}
 #d .pz-board p{margin:0;max-width:none;font:inherit}
-#d .pz-board strong,#d .pz-admin strong{color:var(--wine);font:700 calc(var(--t-read) * var(--k))/1.2 var(--type)}
+#d .pz-board strong{color:var(--wine);font:700 calc(var(--t-read) * var(--k))/1.2 var(--type)}
 #d .pz-pixel{display:block;flex:none;width:44px;height:44px;image-rendering:pixelated;background:none;box-shadow:none;border:none;border-radius:0;pointer-events:none}
 #d .pz-status{min-height:1.6em;text-align:center;color:#305837;margin:6px auto;font-weight:700}
 #d .pz-status.pz-bad{color:#852e29}
@@ -1020,8 +1018,6 @@ main{padding-bottom:max(12px,env(safe-area-inset-bottom))}
  #d .pz-drawer strong{padding-left:0}
  #d .pz-drawer canvas{display:none}
  #d .pz-bell span{font-size:calc(var(--t-stamp) * var(--k));overflow-wrap:anywhere}
- #d .pz-admin strong{flex-basis:100%}
- #d .pz-admin .pz-btn{padding:6px}
  #d .pz>.pz-row:first-child{flex-wrap:wrap}
  #d .pz>.pz-row:first-child span{flex:1 1 170px}
 }
@@ -1350,6 +1346,21 @@ html:has(#bk:not([hidden])),body:has(#bk:not([hidden])){overflow:hidden}
  .bk-id-stamp{font-size:calc(11px * var(--k))}
  .opened .intro-text .bk-h{font-size:calc(var(--t-read) * var(--k));margin-bottom:6px}
 }
+
+.bk-book.opened .bk-page:has(>.case-stats){display:block;container-type:size}
+.case-stats{height:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,5cqh,24px);color:#472d20;font:700 clamp(12px,min(5cqw,7cqh),21px)/1.2 var(--body)}
+.case-stats>header{font:700 clamp(16px,min(8cqw,11cqh),36px)/1.1 var(--type);color:var(--wine)}
+.case-stat{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.case-stat b{color:var(--wine);font:700 1.45em/1 var(--type);white-space:nowrap}
+.case-stat small{font-size:.6em;color:#725439}
+.case-track{display:flex;gap:2px;height:clamp(8px,5cqh,18px);margin-top:2cqh}
+.case-track i{flex:1;background:#d6be96}
+.case-track i.found{background:#247365}
+.case-finals{display:grid;grid-template-columns:repeat(5,1fr);gap:min(2cqw,3cqh)}
+.case-finals span{display:grid;place-items:center;gap:2px;padding:2cqh 0;background:#ecdbb9;border:2px dashed #ae9067;color:#765b39;font:700 .88em/1 var(--type);clip-path:var(--cut)}
+.case-finals span.found{background:#205e54;color:#fff1cb;border:2px solid #205e54}
+.case-finals i{width:min(8cqw,12cqh);aspect-ratio:1;background:currentColor;clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 44%,100% 44%,100% 100%,0 100%,0 44%,12% 44%,12% 12%,25% 12%,25% 44%,75% 44%,75% 22%,25% 22%)}
+.case-finals .found i{background:#ffd16b;clip-path:polygon(50% 0,64% 33%,100% 37%,73% 63%,81% 100%,50% 81%,19% 100%,27% 63%,0 37%,36% 33%)}
 </style>
 <dialog id="rotateHint" aria-labelledby="rotateTitle">
  <svg width="86" height="86" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2721,7 +2732,6 @@ function fitCanvas() {
   const big = document.body.classList.contains('big') ? 1.25 : 1;
   labelPx = Math.max(14,Math.min(24,width/48))*big*BASE_W/width;
 }
-globalThis.__buroDebug = {labelPx: () => labelPx*sceneRect().width/BASE_W};
 globalThis.addEventListener?.('resize',fitCanvas);
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitCanvas).observe(c);
 const names = DATA.rooms;
@@ -3206,18 +3216,9 @@ function sfxInit() {
   };
 }
 let s = { at: 0, seen: [0], notes: {}, mode: 0 };
-const adminPreview = location.hash === '#admin';
 const KEY = 'buro.story.3';
-function previewRoom(i) {
-  s = {at:i,seen:[],notes:{},mode:1};
-  enter(i);
-}
-function leavePreview() {
-  location.hash = 'play';
-  location.reload();
-}
-if (!adminPreview) try { s = Object.assign(s, JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) {}
-function save() { if (!adminPreview) try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} try { syncSceneActions(); renderBag(); } catch (e) {} }
+try { s = Object.assign(s, JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} try { syncSceneActions(); renderBag(); } catch (e) {} }
 
 /* ── условия ───────────────────────────────────────────── */
 function ok(req) {
@@ -3225,7 +3226,6 @@ function ok(req) {
   return req.split(' ').every(w => w.split('|').some(j => j[0] === '!' ? !s[j.slice(1)] : !!s[j]));
 }
 function gate(i) {
-  if (adminPreview) return true;
   if (i === 0) return true;
   if (!s.letter) return false;
   if (i === 9 && !s.permit) return false;
@@ -3278,7 +3278,7 @@ const clues = [
   ['Кто установит звезду в полночь?', 'В часовой башне.']
 ];
 function headerTask() {
-  if (adminPreview || !s.mode || s.end || s.early) return task();
+  if (!s.mode || s.end || s.early) return task();
   return s.mode === 1 ? 'Рекомендация Кубика · ' + task() : 'Свободное расследование';
 }
 const unlocked = new Set();
@@ -3287,7 +3287,7 @@ try {
     if (DATA.ends.some(e => e.key === id)) unlocked.add(id);
 } catch {}
 function rememberEnding() {
-  if (!s.end || adminPreview) return;
+  if (!s.end) return;
   unlocked.add(s.end);
   try { localStorage.setItem('buro.endings', JSON.stringify([...unlocked])); } catch {}
 }
@@ -3297,7 +3297,6 @@ function progressText() {
     ' · Подсказок использовано:\u00a0' + (s.hints || 0);
 }
 function task() {
-  if (adminPreview) return 'Админ · Карта открывает все локации';
   if (!s.mode) return 'Выберите режим';
   for (const [req, text] of TASKS) {
     if (req === 'end' && s.end) return text;
@@ -3404,8 +3403,8 @@ function render(title, nodes, options = [], seal, taskText, who) {
   const src = portraitFor(title === 'Кубик из коробки' ? 'Кубик' : who || title, nodes.filter(n => !n.classList?.contains('note')).map(n => n.textContent || '').join(' '));
   const talk = src && !title.startsWith('Ответ ');
   if (title === 'Блокнот · 31/12') sfxPlay('folder');
-  else if (/^(Карта ·|Админ ·)/.test(title)) sfxPlay('pageTurn');
-  d.className = talk ? 'talk' : /^(Карта ·|Админ ·)/.test(title) ? 'places' : 'paper';
+  else if (/^Карта ·/.test(title)) sfxPlay('pageTurn');
+  d.className = talk ? 'talk' : /^Карта ·/.test(title) ? 'places' : 'paper';
   const mapPhoto = title.startsWith('Карта ·');
   if (talk || mapPhoto) {
     d.classList.add('illustrated');
@@ -4239,8 +4238,6 @@ function inspect(direct = false) {
   choices();
 }
 function mapView() {
-  if (adminPreview) return show('Админ · Все локации', 'При выборе локации предметы появятся заново. Прогресс игры сохранён отдельно.',
-    [['Головоломки', puzzles.admin, 1], ['Выйти на начальный экран', leavePreview], ...names.map((name,i) => [name, () => previewRoom(i)])]);
   if (!s.mode) return mode();
   show('Карта · ' + names[room], s.mode === 1 ? 'Выберите доступную локацию.' : 'Открыты посещённые места.',
     names.flatMap((n,i) => {
@@ -4316,8 +4313,8 @@ function help(intro = false) {
   if (s.end) return protocolScreen();
   if (s.early) return finish(10);
   const nodes = [], options = [];
-  if (intro === true || adminPreview) {
-    nodes.push(el('p', adminPreview ? task() : 'Здравствуйте, детектив! Голубь принёс заказное письмо. Если понадобится помощь, нажмите «Кубик».'));
+  if (intro === true) {
+    nodes.push(el('p', 'Здравствуйте, детектив! Голубь принёс заказное письмо. Если понадобится помощь, нажмите «Кубик».'));
   } else {
     const answer = task();
     const pair = clues[TASKS.findIndex(row => row[1] === answer) - 2] || clues.at(-1);
@@ -4340,12 +4337,11 @@ function help(intro = false) {
     el('p', 'Стрелки или WASD – идти. E – действие рядом. B – блокнот. M – карта.')
   );
   if (intro !== true) nodes.push(guide);
-  if (adminPreview) options.push(['Головоломки',puzzles.admin]);
   else options.unshift(['Сменить сложность', () => puzzles.settings(displayHelp)]);
   options.push(['Понятно', () => {}, true]);
   function displayHelp() {
     show(boxed() ? 'Кубик из коробки' : 'Кубик', nodes, options);
-    if (!adminPreview) d.classList.add('cube-help');
+    d.classList.add('cube-help');
   }
   displayHelp();
 }
@@ -4825,7 +4821,7 @@ function enter(i, from, keepPosition = false) {
   if (room !== undefined && s.end) return protocolScreen();
   if (room !== undefined && s.early) return finish(10);
   if (!gate(i)) return show('Кубик', !s.letter ? 'Сначала возьмём письмо у начальника.' : i === 9 ? 'Для архива нужен допуск начальника после проверки на почте.' : 'Это жилая комната. Сначала попросим приглашение.', [['Подсказка', help]]);
-  if (i === 5 && !adminPreview && !puzzles.completed('talk') && !s.seen.includes(5))
+  if (i === 5 && !puzzles.completed('talk') && !s.seen.includes(5))
     return puzzles.open('talk', () => enter(5,from));
   queuedWalk = null; c.classList.remove('walking');
   if (room !== undefined && room !== i && !keepPosition) sfxPlay("door");
@@ -4988,13 +4984,11 @@ function itemGone(flag) {
   if (unusedItem(flag)) return true;
   if (room === 9 && flag === 'history') return false;
   // Обновляем видимость и после действий без повторного входа в бюро.
-  if (!adminPreview) {
-    if (flag === 'invite' && !s.old) return true;
-    if (flag === 'permit' && !s.post) return true;
-    if (flag === 'proof' && !s.proof && !(s.talk && s.refusal && (s.card || s.order || s.deal))) return true;
-    if (flag === 'report' && !s.proof && !s.report) return true;
-    if (flag === 'warrant' && !s.truth) return true;
-  }
+  if (flag === 'invite' && !s.old) return true;
+  if (flag === 'permit' && !s.post) return true;
+  if (flag === 'proof' && !s.proof && !(s.talk && s.refusal && (s.card || s.order || s.deal))) return true;
+  if (flag === 'report' && !s.proof && !s.report) return true;
+  if (flag === 'warrant' && !s.truth) return true;
   return (flag === 'invite2' && s.drawing) || (!!s[flag] && !['proof','report'].includes(flag));
 }
 function syncSceneActions() {
@@ -5629,39 +5623,6 @@ function selectLevel(current, choose, back) {
 function settings(back) {
   selectLevel(s.difficulty ?? 1, level=>{s.difficulty=level;save();back()},back);
 }
-function admin() {
-  if (!adminPreview) return;
-  const rows = Object.entries(titles).map(([id,title])=>{
-    const row=el('div',null,'pz-admin');
-    row.append(el('strong',title));
-    levels.forEach((label,i)=>row.append(button(label,()=>open(id,admin,{level:i,runs:{}}))));
-    return row;
-  });
-  show('Проверка головоломок',rows,[['Просмотреть концовки',adminEndings],['Все локации',mapView]]);
-}
-function adminEndings() {
-  if (!adminPreview) return;
-  const rows = DATA.ends.map(e => {
-    const row = el('div',null,'pz-admin');
-    row.append(el('strong', e.key + '. ' + e.title));
-    row.append(button('Открыть', () => adminViewEnding(e)));
-    return row;
-  });
-  show('Все концовки', rows, [['Назад', admin], ['Все локации', mapView]]);
-}
-let adminEndingPrevious;
-function adminViewEnding(e) {
-  if (!adminPreview) return;
-  adminEndingPrevious = s.end;
-  s.end = e.key;
-  if (d.open) d.close();
-  bookEnding(adminReturnEndings);
-}
-function adminReturnEndings() {
-  s.end = adminEndingPrevious;
-  adminEndingPrevious = undefined;
-  adminEndings();
-}
 function button(text,fn,cls='') {
   const b=el('button',text,'pz-btn '+cls);
   b.type='button'; b.onclick=fn;
@@ -5844,44 +5805,42 @@ function pixel(key,color,turn=0) {
   return im;
 }
 function completed(id) { return !!(s[id] || s.puzzles?.[id]?.done); }
-function open(id,next,trial,skipConfirmed=false) {
+function open(id,next,skipConfirmed=false) {
   sfxPlay("unlock");
-  const state=trial || ((s.puzzles??={})[id]??={runs:{}});
-  const level=trial ? trial.level : (s.difficulty??1);
+  const state=((s.puzzles??={})[id]??={runs:{}});
+  const level=(s.difficulty??1);
   const q=state.runs[level]??={hints:0};
   const wrap=el('div',null,'pz'), board=el('div',null,'pz-board'), status=el('div',null,'pz-status');
   const head=el('div',null,'pz-row'), tools=el('div',null,'pz-row');
   const live=()=>d.open && d.contains(wrap) && !state.done;
-  const persist=()=>{if(!trial)save()};
+  const persist=()=>{save()};
   const say=(msg,bad=false)=>{sfxPlay(bad?"wrong":"clue");status.textContent=msg;status.className='pz-status'+(bad?' pz-bad':'')};
   status.setAttribute('role','status');
   function finish(skip=false,reason='') {
     if(!skip && !live())return;
     state.done=skip?'skipped':'solved';sfxPlay(skip?'failReturn':'winSmall');persist();
-    const actions=trial ? [['Ещё раз',()=>open(id,next,{level,runs:{}}),1],['Все головоломки',admin]] :
-      [[{post:'Посмотреть выписку',hand:'Сравнить подписи',refusal:'Открыть журнал',talk:'Войти в башню'}[id],next,1]];
+    const actions=[[{post:'Посмотреть выписку',hand:'Сравнить подписи',refusal:'Открыть журнал',talk:'Войти в башню'}[id],next,1]];
     show(titles[id], [reason,wins[id]].filter(Boolean).join('\n\n'),actions);
   }
   if(skipConfirmed)return finish(true);
-  if(!trial && state.done)return next();
+  if(state.done)return next();
   const change=()=>selectLevel(level,n=>{
-    if(trial)trial.level=n;else s.difficulty=n;
-    persist();open(id,next,trial);
-  },()=>open(id,next,trial));
+    s.difficulty=n;
+    persist();open(id,next);
+  },()=>open(id,next));
   head.append(id==='talk' ? melodyBell(0) : pixel({post:'bird',hand:'drawer',refusal:'box'}[id],'#db9b35'),el('span',intros[id]));
-  if(id==='refusal'&&!trial&&s.box)head.append(el('span',s.out?'Кубик: «Я здесь исключительно в качестве консультанта».':'Из коробки: «Изнутри эта машина выглядит гораздо проще».'));
+  if(id==='refusal'&&s.box)head.append(el('span',s.out?'Кубик: «Я здесь исключительно в качестве консультанта».':'Из коробки: «Изнутри эта машина выглядит гораздо проще».'));
   wrap.append(head,board,status,tools);
   const hints = {post:mail,hand:archive,refusal:factory,talk:tower}[id]({level,q,board,finish,say,live,persist});
   const hint=button('Спросить Кубика',()=>{
     q.hints=Math.min(3,q.hints+1);
-    if(!trial)s.hints=(s.hints||0)+1;
+    s.hints=(s.hints||0)+1;
     persist();say('Кубик: «'+hints()[q.hints-1]+'»');update();
   });
   const skip=button('Пропустить',()=>show('Пропустить головоломку?', 'Кубик поможет закончить задание. На оценку протокола это не повлияет.',
-    [['Вернуться',()=>open(id,next,trial),1],['Пропустить',()=>{open(id,next,trial,true)}]]));
+    [['Вернуться',()=>open(id,next),1],['Пропустить',()=>{open(id,next,true)}]]));
   const update=()=>{skip.hidden=q.hints<3;hint.textContent=q.hints===3?'Подсказка Кубика':'Кубик · подсказка '+(q.hints+1)+' из 3'};
   tools.append(button('Сложность · '+levels[level],change),hint,skip);
-  if(trial)tools.append(button('К списку',admin));
   update();
   show(titles[id],[wrap]);
   d.classList.add('puzzle');
@@ -6297,7 +6256,7 @@ function tower({level,q,board,finish,say,live,persist}) {
   sync();
   return ()=>['Следите за светлой рамкой вокруг колокола.','Запоминайте мелодию парами.',q.notes? q.notes.slice(0,b.len[q.round]).map(i=>bells[i][0])[b.rev?'reverse':'slice']().join(' → '):'Нажмите «Начать». Я подскажу порядок после показа.'];
 }
-return {open,admin,settings,selectLevel,completed};
+return {open,settings,selectLevel,completed};
 })();
 
 /* ── книга: обложка, вступление, финал ────────── */
@@ -6544,7 +6503,7 @@ function metricsAllowed() {
   } catch { return false; }
 }
 function startMetrics() {
-  if (adminPreview || metricsActive) return;
+  if (metricsActive) return;
   metricsActive = true;
   window.ym ||= function(){ (window.ym.a ||= []).push(arguments); };
   window.ym.l ||= Date.now();
@@ -6562,6 +6521,39 @@ function startMetrics() {
     document.head.append(tag);
   }
 }
+function bookHistory() {
+  discardIntro();
+  bkState = 'history';
+  const {count, total} = itemProgress(s);
+  const solved = DATA.scenes.filter(sc => s[sc.id]).length;
+  function stat(label, value, max) {
+    const group = el('div'), row = el('div',null,'case-stat');
+    const number = el('b',String(value));
+    if (max) number.append(el('small',' / ' + max));
+    row.append(el('span',label),number);
+    group.append(row);
+    if (max) {
+      const track = el('div',null,'case-track');
+      for (let i=0;i<max;i++) track.append(el('i',null,i<value?'found':''));
+      group.append(track);
+    }
+    return group;
+  }
+  const left = el('div',null,'case-stats'), right = el('div',null,'case-stats');
+  left.append(el('header','Прохождение'),stat('Предметы',count,total),
+    stat('Сцены',solved,DATA.scenes.length),stat('Подсказки',s.hints || 0));
+  const finals = el('div',null,'case-finals');
+  DATA.ends.forEach((end,i)=>{
+    const found = unlocked.has(end.key);
+    const badge = el('span',null,found?'found':'');
+    badge.append(el('i'),String(i+1).padStart(2,'0'));
+    badge.setAttribute('aria-label','Концовка ' + (i+1) + (found?' открыта':' закрыта'));
+    finals.append(badge);
+  });
+  right.append(el('header','Концовки'),stat('Открыто',unlocked.size,DATA.ends.length),finals);
+  bkRender([left], [right], [['Назад', bookCover, 'primary']], true);
+}
+
 function bookCover() {
   bkState = 'cover';
   const page = [
@@ -6580,24 +6572,15 @@ function bookCover() {
   row.append(el('span', 'Заявка № 314', 'bk-mark'));
   row.append(el('span', '31 декабря · 21:40', 'bk-mark'));
   page.push(el('p', DATA.book.lead, 'bk-lead'));
-  const {count:got, total:itemTotal} = itemProgress(s);
-  const itemsText = 'Получено предметов: ' + got + ' из ' + itemTotal;
-  if (s.mode || s.end || s.early || unlocked.size) {
-    const solved = DATA.scenes.filter(sc => s[sc.id]).length;
-    page.push(el('p', itemsText +
-      ' · сцен пройдено: ' + solved + ' из ' + DATA.scenes.length, 'bk-small'));
-    page.push(el('p', progressText(), 'bk-small'));
-  } else {
-    page.push(el('p', itemsText + ' · Подсказок использовано:\u00a0' + (s.hints || 0), 'bk-small'));
-  }
   page.push(el('p', 'Заявление принято', 'bk-accepted'));
   page.push(el('p', 'Отказаться от расследования нельзя.', 'bk-hint'));
-  if (!adminPreview && metricsAllowed()) startMetrics();
+  if (metricsAllowed()) startMetrics();
   const resumable = s.mode && !s.end && !s.early;
   const nav = [['Открыть дело', openFolder, resumable || s.end || s.early ? false : 'primary']];
   if (resumable) nav.unshift(['Продолжить · ' + names[s.at || 0], () => { bkHide(); enter(s.at || 0); }, 'primary']);
   if (s.end) nav.unshift(['Открыть протокол', () => protocolScreen(), 'primary']);
   else if (s.early) nav.unshift(['Прочитать протокол', () => finish(10), 'primary']);
+  nav.splice(nav.length - 1, 0, ['История', bookHistory]);
   const content = el('div',null,'bk-cover-content');
   content.append(...page);
   bkRender(null, [content], nav, false);
@@ -6720,7 +6703,7 @@ function endingHints() {
   block.ontoggle = pageOverflow;
   return block;
 }
-function bookEnding(adminBack = null) {
+function bookEnding() {
   bkState = 'ending';
   const e = endingByKey(s.end) || DATA.ends[0];
   const left = [];
@@ -6761,10 +6744,7 @@ function bookEnding(adminBack = null) {
   const remaining = endingHints();
   if (remaining) right.push(remaining);
   right.push(el('p', 'Кубик, секретарь расследования.', 'bk-sign'));
-  bkRender(left, right, adminBack ? [
-    ['Назад к концовкам', adminBack],
-    ['Все локации', mapView],
-  ] : [
+  bkRender(left, right, [
     ['Новое прохождение', () => { bkHide(); mode(); }, 'primary'],
     ['Открыть книгу', bookCover],
   ], true);
@@ -6774,18 +6754,6 @@ function bookEnding(adminBack = null) {
 try { if (localStorage.getItem('buro.big') === '1') document.body.classList.add('big'); } catch (e) {}
 document.getElementById('lensBtn')?.setAttribute('aria-pressed',String(hint));
 document.getElementById('bigBtn')?.setAttribute('aria-pressed',String(document.body.classList.contains('big')));
-// Временный вход в проверку всех уровней.
-if (adminPreview) {
-  const mapButton=document.querySelector('[data-ico="map"]');
-  const shortcut=el('button',null,'ui');
-  shortcut.id='adminPuzzles';
-  shortcut.type='button';
-  shortcut.title='Головоломки';
-  shortcut.setAttribute('aria-label','Головоломки');
-  shortcut.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2.5 2.5 0 1 1 4 0h5v5a2.5 2.5 0 1 1 0 4v6h-5a2.5 2.5 0 1 0-4 0H4v-6a2.5 2.5 0 1 0 0-4Z"/></svg><span>Головоломки</span>';
-  shortcut.onclick=puzzles.admin;
-  mapButton.after(shortcut);
-}
 fitCanvas();
 decorateIcons();
 function setupNavTips(){
@@ -6835,7 +6803,7 @@ function syncOrientation() {
 async function prepareGame() {
   const bar = bootScreen.querySelector('progress');
   const status = bootScreen.querySelector('span');
-  if (!adminPreview) bookCover();
+  bookCover();
   const images = [...art, ...Object.values(npcImages), ...document.querySelectorAll('#bk img')];
   bar.max = images.length + 1;
   bar.value = 0;
@@ -6857,8 +6825,7 @@ async function prepareGame() {
     return;
   }
   bootScreen.close();
-  if (adminPreview) { previewRoom(0); mapView(); }
-  else { enter(s.at || 0); focusBook(); }
+  enter(s.at || 0); focusBook();
   portraitScreen.addEventListener("change", syncOrientation);
   syncOrientation();
   requestAnimationFrame(draw);
