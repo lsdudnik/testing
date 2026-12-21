@@ -4123,7 +4123,7 @@ function inspectCandy(it) {
       : 'В книге записаны декабрьские заказы. О них можно расспросить Кондитера.',
     meet: 'У витрины стоит Путешественник. Спросите, что он рисует.',
     sweet: s.meet ? 'Может, угостить Путешественника конфетой?' : 'Кому бы предложить карамель?',
-    invite2: s.snowgirl || s.invite || s.invite2
+    invite2: s.invite || s.invite2
       ? 'На рисунке видна часовая башня. Узнайте у Кондитера, кому оставили рисунок.'
       : 'Карандашный набросок. В углу листа остались следы ластика.',
     gift: s.truth ? 'Попросите Кондитера выбрать конфеты для подарка.' : 'На прилавке лежат конфеты в разноцветных фантиках.'
@@ -4619,6 +4619,17 @@ function inBag(flag) {
     default: return true;
   }
 }
+function itemProgress(state) {
+  // Count each acquired item once, including used items and gift components.
+  const flags = DATA.items.map(it => it.flag).filter(flag => flag !== 'meet' && flag !== 'proof');
+  flags.push('caseBag');
+  const count = flags.filter(flag => {
+    if (flag === 'sweet') return state.mode || state.sweet;
+    if (flag === 'invite2') return state.invite2 || state.drawing;
+    return state[flag];
+  }).length;
+  return {count, total:flags.length};
+}
 function renderBag() {
   const bar = document.getElementById('bag');
   if (!bar) return;
@@ -4644,12 +4655,12 @@ function renderBag() {
 
   bar.replaceChildren();
   const head = el('div', null, 'bag-head');
-  const found = DATA.items.filter(i => s[i.flag] || (i.flag === 'invite2' && s.drawing)).length;
+  const {count:found, total:itemTotal} = itemProgress(s);
   const icon = el('img',null,'bag-icon');
   icon.src = prop('findings').toDataURL();
   icon.alt = '';
-  head.title = 'Всего найдено за игру: ' + found + ' из ' + DATA.items.length;
-  head.append(icon, el('span', 'Найдено', 'bag-label'), el('span', found + '/' + DATA.items.length, 'bag-count'));
+  head.title = 'Получено предметов за игру: ' + found + ' из ' + itemTotal;
+  head.append(icon, el('span', 'Получено', 'bag-label'), el('span', found + '/' + itemTotal, 'bag-count'));
   bar.append(head);
 
   if (!items.length) {
@@ -6529,8 +6540,8 @@ function bookCover() {
   row.append(el('span', 'Заявка № 314', 'bk-mark'));
   row.append(el('span', '31 декабря · 21:40', 'bk-mark'));
   page.push(el('p', DATA.book.lead, 'bk-lead'));
-  const got = DATA.items.filter(i => s[i.flag] || (i.flag === 'invite2' && s.drawing)).length;
-  const itemsText = 'Найдено предметов: ' + got + ' из ' + DATA.items.length;
+  const {count:got, total:itemTotal} = itemProgress(s);
+  const itemsText = 'Получено предметов: ' + got + ' из ' + itemTotal;
   if (s.mode || s.end || s.early || unlocked.size) {
     const solved = DATA.scenes.filter(sc => s[sc.id]).length;
     page.push(el('p', itemsText +
@@ -6660,7 +6671,7 @@ function bookStart() {
 
 /* финал на развороте */
 function endingHints() {
-  const hints = ['У кого коробка, а у кого конфеты?', 'Что общего у старой книги и протокола снеговиков?', 'Где хору репетировать до праздника?', 'Что требует инструкция?', 'Что будет без замены?', 'Кто может подменить дежурного?', 'Кто сохранил фантик, пока Кубик не просился наружу?', 'На какой срок Лис предлагает договор?', 'Кому досталась карамель, а кто остался в коробке?', 'Что примет волшебная почта до сверки?'];
+  const hints = ['У кого коробка, а у кого конфеты?', 'Что общего у старой книги и протокола снеговиков?', 'Где хору репетировать до праздника?', 'Что требует инструкция?', 'Что будет без замены?', 'Кто может подменить дежурного?', 'Кто сохранил фантик от подаренной конфеты?', 'На какой срок Лис предлагает договор?', 'Кому досталась карамель, а кто остался в коробке?', 'Что примет волшебная почта до сверки?'];
   const missing = DATA.ends.filter(e => !unlocked.has(e.key));
   if (!missing.length) return null;
   const block = el('details', null, 'bk-small');
