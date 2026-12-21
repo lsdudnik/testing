@@ -772,6 +772,21 @@ nav{flex-wrap:nowrap}
 #d .dlg-task-label,#d .col-title{font:700 calc(var(--t-note) * var(--k))/1.3 var(--type);
  color:var(--wine);letter-spacing:.04em}
 #d .dlg-task-label{display:block;background:none;margin:0 0 4px;padding:0}
+#d .start-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+#d .start-controls section{border-top:1px solid #cbab83;padding-top:10px}
+#d .start-controls section>div{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#972e21}
+#d .start-controls strong{margin-right:auto}
+#d .start-controls kbd{font:700 .82em/1.35 var(--type);padding:1px 6px;border:1px solid #b89067;border-radius:4px;box-shadow:0 2px #b89067;background:#fff9ee;color:#592923;white-space:nowrap}
+#d .start-controls p{font-size:.9em;line-height:1.3;margin:6px 0 0}
+@media(max-width:600px){#d .start-controls{grid-template-columns:1fr;gap:8px}}
+#d .mode-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,40px);margin-top:20px}
+#d .mode-columns section{display:flex;flex-direction:column}
+#d .mode-columns .bk-h{font:700 calc((var(--t-win) - 2px) * var(--k))/1.14 var(--type);color:#972e21;margin:0 0 .4em}
+#d .mode-columns section:first-child .bk-h{letter-spacing:.07em}
+#d .mode-columns section>p{font-size:.9em;margin:0 0 .65em}
+#d .mode-columns .btns{justify-content:center;margin-top:auto;padding-top:12px}
+#d .mode-columns .btns button{width:50%;flex:0 0 50%;min-width:fit-content;max-width:none;margin-inline:auto}
+@media(max-width:600px){#d .mode-columns{grid-template-columns:1fr}}
 #d .btns{clear:both;gap:10px;margin:0;padding-top:22px;justify-content:flex-end}
 #d .btns button{max-width:100%;border:2px solid #aa6b53;border-radius:7px;
  background:#fff9ee;color:#72261f;box-shadow:0 2px #b38660;line-height:1.25;padding:10px 16px}
@@ -2103,34 +2118,12 @@ bootScreen.showModal();
    ]
   ],
   "controls": [
-   [
-    "h2",
-    "Управление"
-   ],
-   [
-    "control",
-    "Как ходить? – Нажмите на пол или дорожку. Можно использовать стрелки или W, A, S, D."
-   ],
-   [
-    "control",
-    "Как поговорить или осмотреть предмет? – Нажмите на героя или предмет. Если вы рядом, нажмите E."
-   ],
-   [
-    "control",
-    "Как искать улики? – Интереснее искать самим! Если нужна подсказка, «Лупа» покажет подписи. Нажмите ещё раз, чтобы их скрыть."
-   ],
-   [
-    "control",
-    "Где мои записи? – Откройте «Блокнот» (B). Здесь можно перечитать разговоры и заполнить протокол."
-   ],
-   [
-    "control",
-    "Как сменить место? – Откройте «Карту» (M) и выберите, куда пойти."
-   ],
-   [
-    "control",
-    "Что делать дальше? – Кубик задаст вопрос, затем подскажет место и только потом назовёт действие."
-   ]
+   ["Ходить", "Нажмите на пол или дорожку.", "← ↑ ↓ →", "W A S D"],
+   ["Говорить и осматривать", "Нажмите на героя или предмет. Рядом с ними сработает и клавиша E.", "E"],
+   ["Искать улики", "Попробуйте сами! «Лупа» покажет подписи. Нажмите ещё раз, чтобы скрыть их."],
+   ["Спросить Кубика", "Нажмите на Кубика. Сначала он задаст вопрос, затем подскажет место и действие."],
+   ["Блокнот", "Перечитайте разговоры и заполните протокол.", "B"],
+   ["Карта", "Выберите место, куда хотите отправиться.", "M"]
   ]
  },
  "portraits": {
@@ -4211,24 +4204,43 @@ function mode() {
     [['Продолжить текущее', resume, 1], ['Начать заново', modePick, false, 'commit']]);
 }
 function modePick() {
-  const nodes = [], options = [];
-  for (const [tag, text] of DATA.book.modes) {
-    if (tag === 'h2') continue;
-    if (tag === 'strong') {
-      const modeId = options.length + 1;
-      options.push([text, () => chooseDifficulty(modeId)]);
-      const row = el('p');
-      row.append(el('strong', text), el('br'));
-      nodes.push(row);
-    } else if (tag === 'ps') nodes.push(el('p', text, 'note'));
-    else nodes.at(-1).append(' ' + text);
+  const grid=el('div',null,'mode-columns');
+  const intro=el('p');
+  let column;
+  for(const [tag,text] of DATA.book.modes){
+    if(tag==='ps')intro.textContent=text;
+    if(tag==='strong'){
+      column=el('section');
+      column.append(el('h3',text,'bk-h'));
+      grid.append(column);
+    }
+    if(tag==='p')column.append(el('p',text));
   }
-  show('Выберите режим', nodes, options);
+  [...grid.children].forEach((section,i)=>{
+    const bar=el('div',null,'btns');
+    const pick=el('button','Выбрать');
+    pick.type='button';
+    pick.setAttribute('aria-label','Выбрать режим «'+section.firstChild.textContent+'»');
+    pick.onclick=()=>{sfxPlay('accept');d.close();chooseDifficulty(i+1)};
+    bar.append(pick);
+    section.append(bar);
+  });
+  show('Выберите режим',[intro,grid]);
 }
 function chooseDifficulty(m) {
   puzzles.selectLevel(null, level => start(m,level),modePick);
 }
-function start(m,difficulty=1) { bkHide(); s = { mode: m, difficulty, seen: [], notes: {}, at: 0 }; save(); enter(0); help(true); }
+function start(m,difficulty=1) { bkHide(); s = { mode: m, difficulty, seen: [], notes: {}, at: 0 }; save(); enter(0);
+  const controls=el('div',null,'start-controls');
+  for(const [title,text,...keys] of DATA.book.controls){
+    const item=el('section'),head=el('div');
+    head.append(el('strong',title));
+    keys.forEach(key=>head.append(el('kbd',key)));
+    item.append(head,el('p',text));
+    controls.append(item);
+  }
+  show('Управление',[controls],[['Понятно',()=>help(true),true]]);
+}
 function toggleHint() {
   sfxPlay("press");
   hint = !hint;
@@ -4272,7 +4284,7 @@ function help(intro = false) {
     el('p', '«Лупа» покажет подписи. Записи ищите в блокноте, а находки – в рюкзаке внизу.'),
     el('p', 'Стрелки или WASD – идти. E – действие рядом. B – блокнот. M – карта.')
   );
-  nodes.push(guide);
+  if (intro !== true) nodes.push(guide);
   if (adminPreview) options.push(['Головоломки',puzzles.admin]);
   else options.unshift(['Сменить сложность', () => puzzles.settings(displayHelp)]);
   options.push(['Понятно', () => {}, true]);
@@ -5441,11 +5453,45 @@ const ORD=[
  {t:'Упаковать книгу в коробку с крышкой. Коробка пока лежит на столе в разобранном виде.',a:['Разобрать коробку','Собрать коробку','Положить книгу внутрь','Закрыть крышку'],s:[1,2,3],h:'Сначала у коробки должны появиться дно и стенки.',win:'Книга внутри, крышка закрыта.'},
  {t:'Упаковать тишину. В открытой коробке лежит звонкий колокольчик.',a:['Вынуть колокольчик','Закрыть коробку','Встряхнуть коробку','Добавить бубенец'],s:[0,1],h:'Посылка должна молчать, даже если её тряхнут.',win:'Колокольчик остался снаружи. В закрытой коробке тихо.'},
  {t:'Положить в посылку снеговику белый снежок, который не растает в тепле.',a:['Положить шарик из ваты','Положить снежок из сугроба','Положить ледяной шарик','Положить красный помпон'],s:[0],h:'Что похоже на снег, но не тает?',win:'Ватный снежок доедет даже до Тулы.'},
- {t:'Спрятать подарок в прозрачной коробке. Снаружи никто не должен увидеть, что внутри.',a:['Завернуть подарок в плотную бумагу','Положить подарок в коробку','Завернуть подарок в прозрачную плёнку','Снять обёртку'],s:[0,1],h:'Заверните сам подарок, пока он ещё снаружи.',win:'Коробка прозрачная, а сюрприз остался тайной.'},
+ {t:'Спрятать подарок в прозрачной коробке. Снаружи никто не должен увидеть, что внутри.',a:['Завернуть подарок на столе в плотную бумагу','Положить подарок в коробку','Завернуть подарок в прозрачную плёнку','Снять обёртку'],s:[0,1],h:'Заверните сам подарок, пока он ещё снаружи.',win:'Коробка прозрачная, а сюрприз остался тайной.'},
  {t:'Уместить письмо в конверт вдвое короче листа. Сохранить весь текст.',a:['Сложить лист пополам','Вложить письмо в конверт','Отрезать нижнюю половину листа','Вложить чистый лист'],s:[0,1],h:'Лист можно сделать короче без ножниц.',win:'Письмо в конверте. Ни строчки не пропало.'},
  {t:'Упаковать стеклянный ёлочный шар. Он не должен касаться дна коробки.',a:['Выстелить дно стружкой','Положить шар в коробку','Высыпать стружку из коробки','Приклеить шар ко дну'],s:[0,1],h:'Когда шар окажется в коробке, под ним уже должна быть мягкая подстилка.',win:'Шар лежит на мягкой стружке.'},
  {t:'Обе варежки уже в посылке. Соединить их так, чтобы одну нельзя было потерять.',a:['Связать варежки за петельки','Завязать каждую петельку отдельно','Разложить варежки по разным углам','Срезать петельки'],s:[0],h:'Нужен общий узел для двух петелек.',win:'Варежки связаны и останутся парой.'}
 ];
+// Why each action fails when chosen out of turn, in button data order.
+const orderReasons=[
+  ['', 'С открыткой внутри коробка уже не пустая.', 'Сложенная коробка не закрыта и не держит форму.', 'Стружка займёт место пустоты.'],
+  ['Маленькая коробка уже закрыта. В списке нет действия, чтобы закрыть её снова.', 'Сначала проверьте, открыта ли большая коробка.', 'Через закрытую крышку маленькая коробка не пройдёт.', 'Без дна маленькая коробка выпадет.'],
+  ['Для воздуха в шарике должно остаться место. Вода в заказ не входит.', '', 'Через завязанное горлышко шарик не надуть.', 'Если выпустить воздух, в шарике нечего будет отправлять.'],
+  ['Коробка нужна в собранном виде, иначе она не удержит книгу.', '', 'У разобранной коробки ещё нет дна и стенок. Книгу пока некуда положить.', 'Крышку можно закрыть только после того, как книга окажется внутри.'],
+  ['', 'Колокольчик останется внутри и зазвенит в дороге.', 'Встряхивание не устраняет источник звона.', 'Бубенец тоже звенит в дороге.'],
+  ['', 'В тепле настоящий снег растает.', 'Лёд в тепле превратится в воду.', 'Помпон не растает, но снеговик просил белый снежок.'],
+  ['', 'Через стенки будет видно подарок. Завернуть его на столе нужно до упаковки.', 'Сквозь прозрачную плёнку подарок всё равно видно.', 'Без обёртки подарок будет виден через стенки.'],
+  ['', 'Развёрнутый лист вдвое длиннее конверта и целиком не войдёт.', 'Вместе с половиной листа пропадёт часть текста.', 'На чистом листе нет письма.'],
+  ['', 'Шар сразу коснётся дна. Если насыпать стружку потом, она окажется сверху.', 'Без стружки между стеклом и дном не останется мягкой прослойки.', 'Приклеенный шар будет касаться дна.'],
+  ['', 'Два отдельных узла не соединят варежки.', 'В разных углах варежки по-прежнему не связаны.', 'Без петелек варежки нечем соединить.']
+];
+function packingError(order,steps,answer,labels){
+  let j=0;
+  while(j<steps.length && steps[j]===answer[j])j++;
+  const action=steps[j], expected=answer[j],stamp=order.a.length;
+  if(action==null){
+    if(expected===stamp)return 'Упаковка готова, но без наклейки «ГОСТ» автомат её не примет.';
+    const unfinished=['','Маленькая коробка внутри, но большая ещё открыта.',
+      'Если не завязать горлышко, воздух выйдет.',
+      j===1?'Коробка собрана, но книга ещё на столе.':'Книга внутри, но крышка ещё открыта.',
+      'Колокольчик убрали, но коробка ещё открыта.','',
+      'Подарок завёрнут, но остался на столе.','Письмо сложено, но ещё не в конверте.',
+      'Подстилка готова, но шар ещё снаружи.',''];
+    return unfinished[ORD.indexOf(order)]+' Следующий шаг – «'+labels[expected]+'».';
+  }
+  const prefix='Шаг '+(j+1)+' «'+labels[action]+'». ';
+  if(expected==null)return prefix+'Заказ уже выполнен. Уберите действия после последнего нужного шага.';
+  if(action===stamp)return prefix+'Наклейка подтверждает готовность заказа. Сначала закончите упаковку.';
+  if(expected===stamp)return prefix+'Упаковка уже готова. Осталось только наклеить «ГОСТ».';
+  if(action>stamp)return prefix+'Это лишнее действие. Автомат принимает только необходимые шаги. '+order.h;
+  return prefix+(orderReasons[ORD.indexOf(order)][action]||order.h);
+}
 const batches=[[0,1,2,3],[4,5,6,7],[8,9,0,1],[2,3,4,5],[6,7,8,9]];
 const EXTRA=['Наклеить наклейку «ГОСТ»','Позвать Кубика','Пересчитать наклейки','Обмотать коробку лентой','Нажать красную кнопку','Выключить свет'],FN=[2,4,4];
 const BM=[{len:[2,3,4],ms:800,replay:1,restart:0,nb:3,rev:0},{len:[3,5,7],ms:450,replay:1,restart:0,nb:5,rev:0},{len:[4,6,8,10],ms:260,replay:0,restart:1,nb:5,rev:1}];
@@ -5735,7 +5781,7 @@ function open(id,next,trial,skipConfirmed=false) {
     if(trial)trial.level=n;else s.difficulty=n;
     persist();open(id,next,trial);
   },()=>open(id,next,trial));
-  head.append(pixel({post:'bird',hand:'drawer',refusal:'box',talk:'bell'}[id],'#db9b35'),el('span',intros[id]));
+  head.append(id==='talk' ? melodyBell(0) : pixel({post:'bird',hand:'drawer',refusal:'box'}[id],'#db9b35'),el('span',intros[id]));
   if(id==='refusal'&&!trial&&s.box)head.append(el('span',s.out?'Кубик: «Я здесь исключительно в качестве консультанта».':'Из коробки: «Изнутри эта машина выглядит гораздо проще».'));
   wrap.append(head,board,status,tools);
   const hints = {post:mail,hand:archive,refusal:factory,talk:tower}[id]({level,q,board,finish,say,live,persist});
@@ -5945,7 +5991,7 @@ function factory({level,q,board,finish,say,persist}) {
       },'pz-main'));
       persist();return;
     }
-    rules.textContent='Выберите нужные действия в правильном порядке. Для выполнения заказа может понадобиться одно или несколько действий. Использовать все необязательно.'+
+    rules.textContent='Выберите нужные действия в правильном порядке. Для выполнения заказа может понадобиться одно или несколько действий. Автомат принимает только необходимые действия.'+
       (hard?' Последний шаг – наклейка «ГОСТ». Ошибка вернёт вас к первому заказу.':level===0?' '+order.h:'');
     q.steps=[...new Set(q.steps)];
     if(!q.positions[q.order]){
@@ -5973,8 +6019,11 @@ function factory({level,q,board,finish,say,persist}) {
     undo.disabled=clear.disabled=!q.steps.length;
     const pack=button('Упаковать',()=>{
       if(answer.join()!==q.steps.join()){
-        if(hard){q.order=0;q.steps=[];draw();say('Заказ не упакован. Автомат вернул вас к первому заказу.',true)}
-        else {say('Заказ не упакован. '+order.h+' Измените шаги и попробуйте снова.',true)}
+        const error='Заказ № '+(q.order+1)+'. '+packingError(order,q.steps,answer,labels);
+        if(hard){
+          q.order=0;q.steps=[];draw();
+          say(error+' Автомат вернул вас к первому заказу.',true);
+        }else say(error,true);
         return;
       }
       q.packed=true;say('');sfxPlay('clue');draw();
@@ -6565,18 +6614,9 @@ function bookIntro(target) {
   const right = bkBlocks(DATA.book.right);
   bkRender(left, right, [
     ['Назад', () => bkTurn(bookCover, true)],
-    ['Режимы и управление', () => bkTurn(bookGuide)],
     ['Приступить к расследованию', bookStart, 'primary'],
   ], true, target);
   for (const id of ['bkL','bkR']) introSheet(target?.[id] || document.getElementById(id));
-}
-function bookGuide() {
-  bkState = 'guide';
-  bkRender(bkBlocks(DATA.book.modes), bkBlocks(DATA.book.controls), [
-    ['Назад к делу', () => bkTurn(bookIntro, true)],
-    ['Приступить к расследованию', bookStart, 'primary'],
-  ], true);
-  for (const id of ['bkL','bkR']) introSheet(document.getElementById(id));
 }
 function bookStart() {
   mode();
