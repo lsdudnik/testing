@@ -3509,6 +3509,7 @@ function mail({level,q,board,finish,say,persist,live}) {
   const grid=el('div',null,'pz-map'), controls=el('div',null,'pz-row');
   const label={M:'Ящик',X:'Дымящая труба','#':'Ель',P:'Почта',S:'Старт','>':'Ветер вправо','<':'Ветер влево','^':'Ветер вверх',v:'Ветер вниз'};
   grid.style.setProperty('--n',n);
+  grid.setAttribute('data-columns',String(n));
   const meter=el('strong');
   const rules=el('ul');
   rules.append(
