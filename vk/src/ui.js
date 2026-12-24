@@ -19,34 +19,47 @@
       setTimeout(function () { refreshPuzzleAds(isLive, update); }, 30000);
     });
   }
-  // Рисуем указатель только там, где уже существует игровая зона выхода.
-  // Обработка нажатий остаётся прежней, включая запреты перехода по сюжету.
+  // Каждое действие требует отдельного добровольного подтверждения. Параллельные
+  // запросы блокируются, пока платформа не ответит или не произойдёт тайм-аут.
+  var requestingReward = false;
+  function requestAdReward(description, onSuccess, onFailure) {
+    if (requestingReward) return;
+    requestingReward = true;
+    function fail() { requestingReward = false; onFailure(); }
+    function show() {
+      try {
+        window.VKGame.rewarded(onSuccess, function (result) {
+          requestingReward = false;
+          if (!result) onFailure();
+        }, description);
+      } catch (_) { fail(); }
+    }
+    if (window.VKGame.adsAvailable()) { show(); return; }
+    window.VKGame.refreshAds().then(function (ready) {
+      if (ready) show(); else fail();
+    }, fail);
+  }
+  // Стрелка — только на существующей зоне выхода; нажатия не меняются.
   function drawExitGuide(ctx, spots) {
     var exit = spots.find(function (spot) { return spot.exit; });
     if (!exit) return;
     var x = exit.a * 10, y = exit.b * 10;
     ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 6;
+    ctx.lineJoin = 'miter';
+    ctx.lineWidth = 5;
     ctx.strokeStyle = '#4a291e';
     ctx.fillStyle = '#ffda87';
     ctx.beginPath();
-    ctx.moveTo(x - 14, y - 18);
-    ctx.lineTo(x + 14, y - 18);
-    ctx.lineTo(x + 14, y + 3);
-    ctx.lineTo(x + 30, y + 3);
-    ctx.lineTo(x, y + 28);
-    ctx.lineTo(x - 30, y + 3);
-    ctx.lineTo(x - 14, y + 3);
+    ctx.moveTo(x - 9, y - 20);
+    ctx.lineTo(x + 9, y - 20);
+    ctx.lineTo(x + 9, y + 3);
+    ctx.lineTo(x + 21, y + 3);
+    ctx.lineTo(x, y + 24);
+    ctx.lineTo(x - 21, y + 3);
+    ctx.lineTo(x - 9, y + 3);
     ctx.closePath();
-    ctx.stroke(); ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.font = 'bold 27px sans-serif';
-    ctx.lineWidth = 5;
-    ctx.strokeText('Выход', x, y - 23);
-    ctx.fillText('Выход', x, y - 23);
-    ctx.restore();
+    ctx.stroke(); ctx.fill(); ctx.restore();
   }
-  window.VKUI = Object.freeze({preparePortrait:preparePortrait, refreshPuzzleAds:refreshPuzzleAds, drawExitGuide:drawExitGuide});
+  window.VKUI = Object.freeze({preparePortrait:preparePortrait, refreshPuzzleAds:refreshPuzzleAds,
+    requestAdReward:requestAdReward, drawExitGuide:drawExitGuide});
 })();

@@ -37,16 +37,8 @@ let bootstrap = fs.readFileSync(path.join(base,'bootstrap.js'),'utf8')
 bootstrap = replaceOnce(bootstrap,'window.VKCloud.prepare(window.VKGame.getPlayer,',
   'window.VKCloud.prepare(() => window.VKGame.isAvailable() ? window.VKStorage : null,','storage provider');
 compile('bootstrap',bootstrap);
-let game = fs.readFileSync(path.join(base,'game.js'),'utf8').replaceAll('YandexBridge','VKGame').replaceAll('YandexCloud','VKCloud')
-  .replaceAll("'buro.","'vk.buro.").replaceAll("'buro3112.","'vk.buro3112.")
-  .replaceAll('Яндекс Игры','VK').replaceAll('SDK Яндекс Игр','VK Bridge');
-game = replaceOnce(game,"    solution.textContent=q.solutionUnlocked?'Подробное решение':'Решение за рекламу';",
-  "    solution.textContent=q.solutionUnlocked?'Подробное решение':'Решение за рекламу';\n    solution.hidden=!q.solutionUnlocked && !window.VKGame.adsAvailable();",'ad availability');
-game = replaceOnce(game,"  BuroFX.front(a, room, t, dt, RM);\n\n  a.font =",
-  "  BuroFX.front(a, room, t, dt, RM);\n  window.VKUI.drawExitGuide(a,spots);\n\n  a.font =",'exit guide');
-game = replaceOnce(game,"    if(talk) img.onload=()=>fitDialoguePortrait(img,src);",
-  "    if(talk) window.VKUI.preparePortrait(frame,img,src,fitDialoguePortrait);",'portrait rendering');
-game = replaceOnce(game,"  update();\n  show(titles[id],[wrap]);", "  update();\n  show(titles[id],[wrap]);\n  window.VKUI.refreshPuzzleAds(live,update);",'ad refresh');
+const {transformGame} = require('./src/transform.cjs');
+const game = transformGame(fs.readFileSync(path.join(base,'game.js'),'utf8'));
 compile('game',game);
 let html = fs.readFileSync(path.join(base,'index.html'),'utf8');
 html = replaceOnce(html,'<script src="./compiled/yandex.js"></script>',

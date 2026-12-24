@@ -1,0 +1,50 @@
+  // VK: снижение сложности защищено общим селектором, включая меню Кубика.
+  const change=()=>selectLevel(level,n=>{
+    s.difficulty=n;
+    persist();open(id,next);
+  },()=>open(id,next));
+  head.append(id==='talk' ? melodyBell(0) : pixel({post:'bird',hand:'drawer',refusal:'box'}[id],'#db9b35'),el('span',intros[id]));
+  if(id==='refusal'&&s.box)head.append(el('span',s.out?'Кубик: «Я здесь исключительно в качестве консультанта».':'Из коробки: «Изнутри эта машина выглядит гораздо проще».'));
+  wrap.append(head,board,status,tools);
+  const detail = {post:mail,hand:archive,refusal:factory,talk:tower}[id]({level,q,board,finish,say,live,persist});
+  const hints=detail.hints;
+  // Старые бесплатные третьи подсказки не считаем купленными; ранее
+  // вознаграждённое подробное решение сохраняем и показываем бесплатно.
+  q.hints = Number.isFinite(q.hints) ? Math.max(0,Math.min(2,Math.floor(q.hints))) : 0;
+  function giveThirdHint() {
+    q.thirdHintUnlocked = true;
+    s.hints=(s.hints||0)+1;
+    persist();
+    if(live()){say('Кубик: «'+hints()[2]+'»');update();}
+  }
+  const hint=button('',()=>{
+    if(q.hints<2){
+      q.hints++;s.hints=(s.hints||0)+1;persist();
+      say('Кубик: «'+hints()[q.hints-1]+'»');update();return;
+    }
+    if(q.thirdHintUnlocked || q.solutionUnlocked){say('Кубик: «'+hints()[2]+'»');return;}
+    // Пока мелодия не создана, подсказка не содержит ответа.
+    if(id==='talk' && !q.notes){say('Сначала нажмите «Начать», чтобы появилась мелодия.');return;}
+    window.VKUI.requestAdReward('получить третью подсказку',giveThirdHint,()=>{
+      if(live())say('Реклама недоступна или не просмотрена. Первые две подсказки остаются бесплатными.');
+    });
+  });
+  const skip=button('Пропустить за рекламу',()=>{
+    window.VKUI.requestAdReward('пропустить эту головоломку',()=>{
+      // Сохраним награду, даже если диалог закрыт к окончанию просмотра.
+      state.rewardedSkip=true;persist();
+      if(live()){delete state.rewardedSkip;finish(true);}
+    },()=>{if(live())say('Реклама недоступна или не просмотрена. Головоломка не пропущена.');});
+  });
+  const oldSolution=button('Подробное решение',()=>say('Кубик: «'+detail.solution()+'»'));
+  oldSolution.hidden=!q.solutionUnlocked;
+  const update=()=>{
+    hint.textContent=q.hints<2?'Кубик · подсказка '+(q.hints+1)+' из 2':
+      (q.thirdHintUnlocked||q.solutionUnlocked?'Третья подсказка':'Третья подсказка за рекламу');
+  };
+  tools.append(button('Сложность · '+levels[level],change),hint,skip,oldSolution);
+  update();
+  show(titles[id],[wrap]);
+  window.VKUI.refreshPuzzleAds(live,update);
+  d.classList.add('puzzle');
+  d.onkeydown=board.onkeydown || null; board.onkeydown=null;

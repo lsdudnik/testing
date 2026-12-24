@@ -27,7 +27,7 @@ function setup({ready=true,shown=true,confirm=true,init=true,showPromise=null}={
   const fakeClear=id=>timers.delete(id);
   vm.runInNewContext(src,{window,document,Promise,Object,performance:{now:()=>0},setTimeout:fakeSet,clearTimeout:fakeClear,Error});
   function fire(ms){const [id,timer]=[...timers].find(([,t])=>t.ms===ms);timers.delete(id);timer.fn();}
-  return {game:window.VKGame,calls,respond,fire};
+  return {game:window.VKGame,calls,respond,fire,description:()=>lastDialog.children[0].textContent};
 }
 test('init first, verified ads, and only a confirmed rewarded request',async()=>{
   const t=setup(); await t.game.initialized; await t.game.refreshAds(); let earned=0,done;
@@ -54,9 +54,16 @@ test('late ad response after timeout never grants a reward or starts a second re
   let resolve;const showPromise=new Promise(r=>resolve=r);
   const t=setup({showPromise});await t.game.initialized;await t.game.refreshAds();
   let earned=0,done=[];t.game.rewarded(()=>earned++,v=>done.push(v));t.respond();
-  t.fire(20000);t.game.rewarded(()=>earned++,v=>done.push(v));
+  t.fire(90000);t.game.rewarded(()=>earned++,v=>done.push(v));
   assert.deepEqual(done,[false,false]);
   assert.equal(t.calls.filter(([name])=>name==='VKWebAppShowNativeAds').length,1);
   resolve({result:true});await new Promise(r=>setImmediate(r));
   assert.equal(earned,0);assert.deepEqual(done,[false,false]);
+});
+
+test('consent text names the specific benefit',async()=>{
+  const t=setup();await t.game.initialized;await t.game.refreshAds();
+  t.game.rewarded(()=>{},()=>{},'пропустить эту головоломку');
+  assert.equal(t.description(),'Посмотреть рекламу, чтобы пропустить эту головоломку?');
+  t.respond();await new Promise(r=>setImmediate(r));
 });

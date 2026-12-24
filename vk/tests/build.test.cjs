@@ -14,8 +14,9 @@ test('generated build initializes VK early and avoids Yandex SDK',()=>{
 });
 test('game keeps attribution, free hint and separate storage keys',()=>{
   const game=read('compiled/game.js');
-  for(const text of ['Автор игры: Леся Дудник','Спросить Кубика','Пропустить','Решение за рекламу','vk.buro.story.3','vk.buro.endings'])assert.ok(game.includes(text),text);
-  assert.match(game,/solution\.hidden\s*=/);
+  for(const text of ['Автор игры: Леся Дудник','Пропустить за рекламу','Третья подсказка за рекламу','vk.buro.story.3','vk.buro.endings'])assert.ok(game.includes(text),text);
+  assert.match(game,/thirdHintUnlocked/);
+  assert.match(game,/requestAdReward/);
   assert.match(game,/VKUI\.preparePortrait/);
   assert.match(game,/VKUI\.refreshPuzzleAds/);
   assert.match(game,/VKUI\.drawExitGuide/);

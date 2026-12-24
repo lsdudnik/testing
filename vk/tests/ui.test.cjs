@@ -41,6 +41,21 @@ test('exit guide is drawn at the actual exit, and absent on the square',()=>{
   const ctx=new Proxy({}, {set(obj,key,value){obj[key]=value;return true;},get(obj,key){if(key in obj)return obj[key];return (...args)=>operations.push([key,...args]);}});
   t.ui.drawExitGuide(ctx,[{a:20,b:30}]);assert.equal(operations.length,0);
   t.ui.drawExitGuide(ctx,[{a:20,b:30},{exit:true,a:80,b:84}]);
-  assert.ok(operations.some(item=>item[0]==='fillText' && item[1]==='Выход' && item[2]===800 && item[3]===817));
+  assert.ok(operations.some(item=>item[0]==='moveTo' && item[1]===791 && item[2]===820));
+  assert.equal(operations.some(item=>item[0]==='fillText'),false,'the arrow has no caption');
   assert.equal(operations[0][0],'save');assert.equal(operations.at(-1)[0],'restore');
+});
+test('requestAdReward handles unavailable ads, retries and explicit benefit',async()=>{
+  const timers=[], ad=[], window={VKGame:{adsAvailable:()=>false,refreshAds:()=>Promise.resolve(false),rewarded:(ok,done,text)=>ad.push({ok,done,text})}};
+  vm.runInNewContext(src,{window,Object,setTimeout:(fn,ms)=>timers.push({fn,ms}),console});
+  let success=0,failure=0;window.VKUI.requestAdReward('получить третью подсказку',()=>success++,()=>failure++);
+  await new Promise(r=>setImmediate(r));assert.equal(failure,1);assert.equal(success,0);assert.equal(ad.length,0);
+  window.VKGame.refreshAds=()=>Promise.resolve(true);
+  window.VKUI.requestAdReward('пропустить головоломку',()=>success++,()=>failure++);
+  window.VKUI.requestAdReward('повтор',()=>success++,()=>failure++);
+  await new Promise(r=>setImmediate(r));assert.equal(ad.length,1);assert.equal(ad[0].text,'пропустить головоломку');
+  ad[0].done(false);assert.equal(failure,2);assert.equal(success,0);
+  window.VKGame.adsAvailable=()=>true;
+  window.VKUI.requestAdReward('понизить сложность',()=>success++,()=>failure++);
+  assert.equal(ad.length,2);ad[1].ok();ad[1].done(true);assert.equal(success,1);assert.equal(failure,2);
 });

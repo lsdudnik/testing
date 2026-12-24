@@ -53,7 +53,7 @@
       adAvailable = false; return false;
     });
   }
-  function confirmReward(callback) {
+  function confirmReward(callback, description) {
     var dialog = document.createElement('dialog');
     var text = document.createElement('p');
     var yes = document.createElement('button');
@@ -61,7 +61,7 @@
     var oldFocus = document.activeElement;
     var closed = false;
     dialog.setAttribute('aria-label', 'Подтверждение просмотра рекламы');
-    text.textContent = 'Посмотреть рекламу, чтобы открыть подробное решение этой головоломки?';
+    text.textContent = 'Посмотреть рекламу, чтобы ' + (description || 'открыть подробное решение этой головоломки') + '?';
     yes.textContent = 'Посмотреть рекламу'; no.textContent = 'Не сейчас';
     dialog.appendChild(text); dialog.appendChild(yes); dialog.appendChild(no);
     function finish(answer) {
@@ -80,7 +80,7 @@
       dialog.showModal(); no.focus();
     } catch (_) { finish(false); }
   }
-  function rewarded(onReward, done) {
+  function rewarded(onReward, done, description) {
     if (!available || !adAvailable || adRequest || isPaused()) return done(false);
     // Отдельное диалоговое окно, работающее и внутри iframe VK.
     adRequest = true;
@@ -89,7 +89,7 @@
       adAvailable = false; adPending = true; updatePause();
       var finished = false;
       // После таймаута повторный запрос запрещён до реального ответа VK.
-      var timer = setTimeout(function () { if (finished) return; finished = true; adPending = false; updatePause(); done(false); }, 20000);
+      var timer = setTimeout(function () { if (finished) return; finished = true; adPending = false; updatePause(); done(false); }, 90000);
       function complete(success) {
         clearTimeout(timer); adRequest = false; adPending = false; updatePause();
         if (!finished) {
@@ -103,7 +103,7 @@
         Promise.resolve(api.send('VKWebAppShowNativeAds', {ad_format:'reward', use_waterfall:false}))
           .then(function (data) { complete(!!(data && data.result === true)); }, function () { complete(false); });
       } catch (_) { complete(false); }
-    });
+    }, description);
   }
   window.VKGame = Object.freeze({
     initialized: initialized,
