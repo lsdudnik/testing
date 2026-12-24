@@ -8,7 +8,7 @@ test('generated build initializes VK early and avoids Yandex SDK',()=>{
   const html=read('index.html');
   assert.ok(html.indexOf('vendor/vk-bridge.min.js') < html.indexOf('compiled/platform.js'));
   assert.ok(html.indexOf('compiled/platform.js') < html.indexOf('compiled/storage.js'));
-  for(const file of ['index.html','compiled/platform.js','compiled/storage.js','compiled/cloud.js','compiled/bootstrap.js','compiled/game.js']) {
+  for(const file of ['index.html','compiled/platform.js','compiled/ui.js','compiled/storage.js','compiled/cloud.js','compiled/bootstrap.js','compiled/game.js']) {
     assert.doesNotMatch(read(file),/YandexBridge|YandexCloud|YaGames|\/sdk\.js/);
   }
 });
@@ -16,6 +16,13 @@ test('game keeps attribution, free hint and separate storage keys',()=>{
   const game=read('compiled/game.js');
   for(const text of ['Автор игры: Леся Дудник','Спросить Кубика','Пропустить','Решение за рекламу','vk.buro.story.3','vk.buro.endings'])assert.ok(game.includes(text),text);
   assert.match(game,/solution\.hidden\s*=/);
+  assert.match(game,/VKUI\.preparePortrait/);
+  assert.match(game,/VKUI\.refreshPuzzleAds/);
+  assert.match(game,/VKUI\.drawExitGuide/);
+  assert.match(read('ui.css'),/grid-template-columns:\s*repeat\(var\(--n\),\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(read('ui.css'),/min-width:\s*0/);
+  assert.ok(read('index.html').includes('href="./ui.css"'));
+  assert.ok(read('index.html').includes('compiled/ui.js'));
 });
 test('hosting configuration targets the registered game and existing entry point',()=>{
   const cfg=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vk-hosting-config.json'),'utf8'));

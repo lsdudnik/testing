@@ -11,6 +11,7 @@ function copy(from,to) { fs.cpSync(from,to,{recursive:true}); }
 for (const name of ['compat.js','legacy.css','vendor','legacy-images']) copy(path.join(base,name),path.join(dist,name));
 copy(path.join(root,'node_modules/@vkontakte/vk-bridge/dist/browser.min.js'),path.join(dist,'vendor/vk-bridge.min.js'));
 copy(path.join(root,'VK-BRIDGE-LICENSE.txt'),path.join(dist,'vendor/vk-bridge.LICENSE'));
+copy(path.join(root,'src/ui.css'),path.join(dist,'ui.css'));
 function replaceOnce(text, before, after, label) {
   if (text.split(before).length !== 2) throw new Error('Ожидалось ровно одно совпадение: ' + label);
   return text.replace(before,after);
@@ -23,6 +24,7 @@ function compile(name, source) {
 }
 const src = name => fs.readFileSync(path.join(root,'src',name+'.js'),'utf8');
 compile('platform',src('platform'));
+compile('ui',src('ui'));
 compile('storage',src('storage'));
 let cloud = fs.readFileSync(path.join(base,'cloud.js'),'utf8')
   .replaceAll('YandexCloud','VKCloud').replaceAll('buro.story.3','vk.buro.story.3').replaceAll('buro.endings','vk.buro.endings')
@@ -40,14 +42,19 @@ let game = fs.readFileSync(path.join(base,'game.js'),'utf8').replaceAll('YandexB
   .replaceAll('Яндекс Игры','VK').replaceAll('SDK Яндекс Игр','VK Bridge');
 game = replaceOnce(game,"    solution.textContent=q.solutionUnlocked?'Подробное решение':'Решение за рекламу';",
   "    solution.textContent=q.solutionUnlocked?'Подробное решение':'Решение за рекламу';\n    solution.hidden=!q.solutionUnlocked && !window.VKGame.adsAvailable();",'ad availability');
-game = replaceOnce(game,"  update();\n  show(titles[id],[wrap]);", "  update();\n  window.VKGame.refreshAds().then(()=>{ if(live()) update(); });\n  show(titles[id],[wrap]);",'ad refresh');
+game = replaceOnce(game,"  BuroFX.front(a, room, t, dt, RM);\n\n  a.font =",
+  "  BuroFX.front(a, room, t, dt, RM);\n  window.VKUI.drawExitGuide(a,spots);\n\n  a.font =",'exit guide');
+game = replaceOnce(game,"    if(talk) img.onload=()=>fitDialoguePortrait(img,src);",
+  "    if(talk) window.VKUI.preparePortrait(frame,img,src,fitDialoguePortrait);",'portrait rendering');
+game = replaceOnce(game,"  update();\n  show(titles[id],[wrap]);", "  update();\n  show(titles[id],[wrap]);\n  window.VKUI.refreshPuzzleAds(live,update);",'ad refresh');
 compile('game',game);
 let html = fs.readFileSync(path.join(base,'index.html'),'utf8');
 html = replaceOnce(html,'<script src="./compiled/yandex.js"></script>',
-  '<script src="./vendor/vk-bridge.min.js"></script>\n<script src="./compiled/platform.js"></script>\n<script src="./compiled/storage.js"></script>','SDK script');
+  '<script src="./vendor/vk-bridge.min.js"></script>\n<script src="./compiled/platform.js"></script>\n<script src="./compiled/ui.js"></script>\n<script src="./compiled/storage.js"></script>','SDK script');
+html = replaceOnce(html, '</head>', '<link rel="stylesheet" href="./ui.css">\n</head>', 'VK UI style');
 fs.writeFileSync(path.join(dist,'index.html'),html);
 // Контроль, что не попали вызовы SDK Яндекса и исполнение остаётся изолированным.
-for(const name of ['platform','storage','cloud','bootstrap','game']) {
+for(const name of ['platform','ui','storage','cloud','bootstrap','game']) {
   const text=fs.readFileSync(path.join(dist,'compiled',name+'.js'),'utf8');
   if (/YandexBridge|YandexCloud|YaGames|\/sdk\.js/.test(text)) throw Error('Обнаружен вызов Яндекс SDK: '+name);
 }

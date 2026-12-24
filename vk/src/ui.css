@@ -1,0 +1,21 @@
+/* Grid tracks and their buttons must shrink below the global 48px minimum. */
+#d .pz-map {
+  box-sizing: border-box;
+  min-width: 0;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+#d .pz-map button.pz-cell {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+#d .pz-map .pz-cell canvas {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
